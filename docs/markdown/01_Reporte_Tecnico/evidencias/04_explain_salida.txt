@@ -1,0 +1,283 @@
+/data/data/com.termux/files/usr/bin/mysql: Deprecated program name. It will be removed in a future release, use '/data/data/com.termux/files/usr/bin/mariadb' instead
+--------------
+ANALYZE TABLE carrera, estudiante, profesor, periodo, asignatura, grupo, inscripcion
+--------------
+
++-----------------------------------+---------+----------+----------+
+| Table                             | Op      | Msg_type | Msg_text |
++-----------------------------------+---------+----------+----------+
+| gestion_universitaria.carrera     | analyze | status   | OK       |
+| gestion_universitaria.estudiante  | analyze | status   | OK       |
+| gestion_universitaria.profesor    | analyze | status   | OK       |
+| gestion_universitaria.periodo     | analyze | status   | OK       |
+| gestion_universitaria.asignatura  | analyze | status   | OK       |
+| gestion_universitaria.grupo       | analyze | status   | OK       |
+| gestion_universitaria.inscripcion | analyze | status   | OK       |
++-----------------------------------+---------+----------+----------+
+7 rows in set (0.011 sec)
+
+--------------
+SELECT table_name                         AS tabla,
+       index_name                         AS indice,
+       GROUP_CONCAT(column_name ORDER BY seq_in_index) AS columnas,
+       IF(MAX(non_unique) = 0, 'UNIQUE', 'NO UNIQUE')  AS tipo
+  FROM information_schema.statistics
+ WHERE table_schema = DATABASE()
+ GROUP BY table_name, index_name
+ ORDER BY table_name, index_name
+--------------
+
++--------------+-------------------------------+-----------------------------------------------------+-----------+
+| tabla        | indice                        | columnas                                            | tipo      |
++--------------+-------------------------------+-----------------------------------------------------+-----------+
+| asignatura   | PRIMARY                       | id_asignatura                                       | UNIQUE    |
+| asignatura   | uq_asignatura_clave           | clave                                               | UNIQUE    |
+| carrera      | PRIMARY                       | id_carrera                                          | UNIQUE    |
+| carrera      | uq_carrera_clave              | clave                                               | UNIQUE    |
+| carrera      | uq_carrera_nombre             | nombre                                              | UNIQUE    |
+| estudiante   | idx_estudiante_carrera_nombre | id_carrera,apellido_paterno,apellido_materno,nombre | NO UNIQUE |
+| estudiante   | PRIMARY                       | id_estudiante                                       | UNIQUE    |
+| estudiante   | uq_estudiante_correo          | correo                                              | UNIQUE    |
+| estudiante   | uq_estudiante_curp            | curp                                                | UNIQUE    |
+| estudiante   | uq_estudiante_matricula       | matricula                                           | UNIQUE    |
+| grupo        | idx_grupo_periodo_asignatura  | id_periodo,id_asignatura                            | NO UNIQUE |
+| grupo        | idx_grupo_profesor_periodo    | id_profesor,id_periodo                              | NO UNIQUE |
+| grupo        | PRIMARY                       | id_grupo                                            | UNIQUE    |
+| grupo        | uq_grupo_oferta               | id_asignatura,id_periodo,clave_grupo                | UNIQUE    |
+| inscripcion  | idx_inscripcion_grupo_calif   | id_grupo,estatus,calificacion_final                 | NO UNIQUE |
+| inscripcion  | PRIMARY                       | id_inscripcion                                      | UNIQUE    |
+| inscripcion  | uq_inscripcion                | id_estudiante,id_grupo                              | UNIQUE    |
+| periodo      | PRIMARY                       | id_periodo                                          | UNIQUE    |
+| periodo      | uq_periodo_clave              | clave                                               | UNIQUE    |
+| plan_estudio | fk_plan_asignatura            | id_asignatura                                       | NO UNIQUE |
+| plan_estudio | PRIMARY                       | id_carrera,id_asignatura                            | UNIQUE    |
+| profesor     | idx_profesor_apellidos        | apellido_paterno,apellido_materno,nombre            | NO UNIQUE |
+| profesor     | PRIMARY                       | id_profesor                                         | UNIQUE    |
+| profesor     | uq_profesor_correo            | correo                                              | UNIQUE    |
+| profesor     | uq_profesor_empleado          | num_empleado                                        | UNIQUE    |
+| profesor     | uq_profesor_rfc               | rfc                                                 | UNIQUE    |
++--------------+-------------------------------+-----------------------------------------------------+-----------+
+26 rows in set (0.001 sec)
+
+--------------
+EXPLAIN
+SELECT e.matricula, e.apellido_paterno, e.apellido_materno, e.nombre
+  FROM estudiante e IGNORE INDEX (idx_estudiante_carrera_nombre)
+  JOIN carrera c ON c.id_carrera = e.id_carrera
+ WHERE c.clave = 'ISC'
+ ORDER BY e.apellido_paterno, e.apellido_materno, e.nombre
+--------------
+
++------+-------------+-------+-------+--------------------------+------------------+---------+-------+------+-----------------------------+
+| id   | select_type | table | type  | possible_keys            | key              | key_len | ref   | rows | Extra                       |
++------+-------------+-------+-------+--------------------------+------------------+---------+-------+------+-----------------------------+
+|    1 | SIMPLE      | c     | const | PRIMARY,uq_carrera_clave | uq_carrera_clave | 42      | const | 1    | Using index                 |
+|    1 | SIMPLE      | e     | ALL   | NULL                     | NULL             | NULL    | NULL  | 60   | Using where; Using filesort |
++------+-------------+-------+-------+--------------------------+------------------+---------+-------+------+-----------------------------+
+2 rows in set (0.001 sec)
+
+--------------
+EXPLAIN
+SELECT e.matricula, e.apellido_paterno, e.apellido_materno, e.nombre
+  FROM estudiante e
+  JOIN carrera c ON c.id_carrera = e.id_carrera
+ WHERE c.clave = 'ISC'
+ ORDER BY e.apellido_paterno, e.apellido_materno, e.nombre
+--------------
+
++------+-------------+-------+-------+-------------------------------+-------------------------------+---------+-------+------+-------------+
+| id   | select_type | table | type  | possible_keys                 | key                           | key_len | ref   | rows | Extra       |
++------+-------------+-------+-------+-------------------------------+-------------------------------+---------+-------+------+-------------+
+|    1 | SIMPLE      | c     | const | PRIMARY,uq_carrera_clave      | uq_carrera_clave              | 42      | const | 1    | Using index |
+|    1 | SIMPLE      | e     | ref   | idx_estudiante_carrera_nombre | idx_estudiante_carrera_nombre | 4       | const | 18   | Using where |
++------+-------------+-------+-------+-------------------------------+-------------------------------+---------+-------+------+-------------+
+2 rows in set (0.000 sec)
+
+--------------
+EXPLAIN
+SELECT a.clave, g.clave_grupo, g.horario
+  FROM profesor pr
+  JOIN grupo g IGNORE INDEX (idx_grupo_profesor_periodo)
+               ON g.id_profesor = pr.id_profesor
+  JOIN periodo p    ON p.id_periodo    = g.id_periodo
+  JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+ WHERE pr.num_empleado = 'D01002'
+   AND p.clave = '2026-2'
+--------------
+
++------+-------------+-------+--------+----------------------------------------------+----------------------+---------+---------------------------------------+------+-------------+
+| id   | select_type | table | type   | possible_keys                                | key                  | key_len | ref                                   | rows | Extra       |
++------+-------------+-------+--------+----------------------------------------------+----------------------+---------+---------------------------------------+------+-------------+
+|    1 | SIMPLE      | pr    | const  | PRIMARY,uq_profesor_empleado                 | uq_profesor_empleado | 42      | const                                 | 1    | Using index |
+|    1 | SIMPLE      | p     | const  | PRIMARY,uq_periodo_clave                     | uq_periodo_clave     | 24      | const                                 | 1    | Using index |
+|    1 | SIMPLE      | g     | ALL    | uq_grupo_oferta,idx_grupo_periodo_asignatura | NULL                 | NULL    | NULL                                  | 75   | Using where |
+|    1 | SIMPLE      | a     | eq_ref | PRIMARY                                      | PRIMARY              | 4       | gestion_universitaria.g.id_asignatura | 1    |             |
++------+-------------+-------+--------+----------------------------------------------+----------------------+---------+---------------------------------------+------+-------------+
+4 rows in set (0.001 sec)
+
+--------------
+EXPLAIN
+SELECT a.clave, g.clave_grupo, g.horario
+  FROM profesor pr
+  JOIN grupo g      ON g.id_profesor   = pr.id_profesor
+  JOIN periodo p    ON p.id_periodo    = g.id_periodo
+  JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+ WHERE pr.num_empleado = 'D01002'
+   AND p.clave = '2026-2'
+--------------
+
++------+-------------+-------+--------+-------------------------------------------------------------------------+----------------------------+---------+---------------------------------------+------+-------------+
+| id   | select_type | table | type   | possible_keys                                                           | key                        | key_len | ref                                   | rows | Extra       |
++------+-------------+-------+--------+-------------------------------------------------------------------------+----------------------------+---------+---------------------------------------+------+-------------+
+|    1 | SIMPLE      | pr    | const  | PRIMARY,uq_profesor_empleado                                            | uq_profesor_empleado       | 42      | const                                 | 1    | Using index |
+|    1 | SIMPLE      | p     | const  | PRIMARY,uq_periodo_clave                                                | uq_periodo_clave           | 24      | const                                 | 1    | Using index |
+|    1 | SIMPLE      | g     | ref    | uq_grupo_oferta,idx_grupo_profesor_periodo,idx_grupo_periodo_asignatura | idx_grupo_profesor_periodo | 8       | const,const                           | 3    |             |
+|    1 | SIMPLE      | a     | eq_ref | PRIMARY                                                                 | PRIMARY                    | 4       | gestion_universitaria.g.id_asignatura | 1    |             |
++------+-------------+-------+--------+-------------------------------------------------------------------------+----------------------------+---------+---------------------------------------+------+-------------+
+4 rows in set (0.001 sec)
+
+--------------
+EXPLAIN
+SELECT g.id_grupo,
+       COUNT(i.calificacion_final)    AS evaluados,
+       SUM(i.calificacion_final >= 7) AS aprobados
+  FROM grupo g
+  JOIN inscripcion i IGNORE INDEX (idx_inscripcion_grupo_calif)
+                     ON i.id_grupo = g.id_grupo
+ WHERE g.id_periodo = 3
+   AND i.calificacion_final IS NOT NULL
+ GROUP BY g.id_grupo
+--------------
+
++------+-------------+-------+--------+--------------------------------------+---------+---------+----------------------------------+------+----------------------------------------------+
+| id   | select_type | table | type   | possible_keys                        | key     | key_len | ref                              | rows | Extra                                        |
++------+-------------+-------+--------+--------------------------------------+---------+---------+----------------------------------+------+----------------------------------------------+
+|    1 | SIMPLE      | i     | ALL    | NULL                                 | NULL    | NULL    | NULL                             | 597  | Using where; Using temporary; Using filesort |
+|    1 | SIMPLE      | g     | eq_ref | PRIMARY,idx_grupo_periodo_asignatura | PRIMARY | 4       | gestion_universitaria.i.id_grupo | 1    | Using where                                  |
++------+-------------+-------+--------+--------------------------------------+---------+---------+----------------------------------+------+----------------------------------------------+
+2 rows in set (0.001 sec)
+
+--------------
+EXPLAIN
+SELECT g.id_grupo,
+       COUNT(i.calificacion_final)    AS evaluados,
+       SUM(i.calificacion_final >= 7) AS aprobados
+  FROM grupo g
+  JOIN inscripcion i ON i.id_grupo = g.id_grupo
+ WHERE g.id_periodo = 3
+   AND i.calificacion_final IS NOT NULL
+ GROUP BY g.id_grupo
+--------------
+
++------+-------------+-------+-------+--------------------------------------+-----------------------------+---------+----------------------------------+------+--------------------------+
+| id   | select_type | table | type  | possible_keys                        | key                         | key_len | ref                              | rows | Extra                    |
++------+-------------+-------+-------+--------------------------------------+-----------------------------+---------+----------------------------------+------+--------------------------+
+|    1 | SIMPLE      | g     | index | PRIMARY,idx_grupo_periodo_asignatura | PRIMARY                     | 4       | NULL                             | 75   | Using where              |
+|    1 | SIMPLE      | i     | ref   | idx_inscripcion_grupo_calif          | idx_inscripcion_grupo_calif | 4       | gestion_universitaria.g.id_grupo | 7    | Using where; Using index |
++------+-------------+-------+-------+--------------------------------------+-----------------------------+---------+----------------------------------+------+--------------------------+
+2 rows in set (0.000 sec)
+
+--------------
+EXPLAIN
+SELECT g.id_grupo, a.clave
+  FROM grupo g IGNORE INDEX (idx_grupo_periodo_asignatura)
+  JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+ WHERE g.id_periodo = 4
+--------------
+
++------+-------------+-------+-------+-----------------+---------------------+---------+---------------------------------------------+------+-------------+
+| id   | select_type | table | type  | possible_keys   | key                 | key_len | ref                                         | rows | Extra       |
++------+-------------+-------+-------+-----------------+---------------------+---------+---------------------------------------------+------+-------------+
+|    1 | SIMPLE      | a     | index | PRIMARY         | uq_asignatura_clave | 42      | NULL                                        | 24   | Using index |
+|    1 | SIMPLE      | g     | ref   | uq_grupo_oferta | uq_grupo_oferta     | 8       | gestion_universitaria.a.id_asignatura,const | 1    | Using index |
++------+-------------+-------+-------+-----------------+---------------------+---------+---------------------------------------------+------+-------------+
+2 rows in set (0.000 sec)
+
+--------------
+EXPLAIN
+SELECT g.id_grupo, a.clave
+  FROM grupo g
+  JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+ WHERE g.id_periodo = 4
+--------------
+
++------+-------------+-------+--------+----------------------------------------------+------------------------------+---------+---------------------------------------+------+-------------+
+| id   | select_type | table | type   | possible_keys                                | key                          | key_len | ref                                   | rows | Extra       |
++------+-------------+-------+--------+----------------------------------------------+------------------------------+---------+---------------------------------------+------+-------------+
+|    1 | SIMPLE      | g     | ref    | uq_grupo_oferta,idx_grupo_periodo_asignatura | idx_grupo_periodo_asignatura | 4       | const                                 | 25   | Using index |
+|    1 | SIMPLE      | a     | eq_ref | PRIMARY                                      | PRIMARY                      | 4       | gestion_universitaria.g.id_asignatura | 1    |             |
++------+-------------+-------+--------+----------------------------------------------+------------------------------+---------+---------------------------------------+------+-------------+
+2 rows in set (0.000 sec)
+
+--------------
+EXPLAIN
+SELECT g.id_grupo, COUNT(i.id_inscripcion) AS inscritos
+  FROM grupo g
+  LEFT JOIN inscripcion i ON i.id_grupo = g.id_grupo AND i.estatus <> 'BAJA'
+ WHERE g.id_periodo = 4
+ GROUP BY g.id_grupo
+--------------
+
++------+-------------+-------+-------+------------------------------+-----------------------------+---------+----------------------------------+------+--------------------------+
+| id   | select_type | table | type  | possible_keys                | key                         | key_len | ref                              | rows | Extra                    |
++------+-------------+-------+-------+------------------------------+-----------------------------+---------+----------------------------------+------+--------------------------+
+|    1 | SIMPLE      | g     | index | idx_grupo_periodo_asignatura | PRIMARY                     | 4       | NULL                             | 75   | Using where              |
+|    1 | SIMPLE      | i     | ref   | idx_inscripcion_grupo_calif  | idx_inscripcion_grupo_calif | 4       | gestion_universitaria.g.id_grupo | 7    | Using where; Using index |
++------+-------------+-------+-------+------------------------------+-----------------------------+---------+----------------------------------+------+--------------------------+
+2 rows in set (0.000 sec)
+
+--------------
+EXPLAIN
+SELECT * FROM estudiante WHERE matricula = 'A26000012'
+--------------
+
++------+-------------+------------+-------+-------------------------+-------------------------+---------+-------+------+-------+
+| id   | select_type | table      | type  | possible_keys           | key                     | key_len | ref   | rows | Extra |
++------+-------------+------------+-------+-------------------------+-------------------------+---------+-------+------+-------+
+|    1 | SIMPLE      | estudiante | const | uq_estudiante_matricula | uq_estudiante_matricula | 36      | const | 1    |       |
++------+-------------+------------+-------+-------------------------+-------------------------+---------+-------+------+-------+
+1 row in set (0.000 sec)
+
+--------------
+EXPLAIN
+SELECT e.matricula
+  FROM estudiante e
+  JOIN periodo p ON p.clave = '2026-2'
+  LEFT JOIN (inscripcion i JOIN grupo g ON g.id_grupo = i.id_grupo)
+         ON i.id_estudiante = e.id_estudiante
+        AND g.id_periodo    = p.id_periodo
+ WHERE i.id_inscripcion IS NULL
+--------------
+
++------+-------------+-------+--------+--------------------------------------------+-------------------------+---------+---------------------------------------+------+--------------------------------------+
+| id   | select_type | table | type   | possible_keys                              | key                     | key_len | ref                                   | rows | Extra                                |
++------+-------------+-------+--------+--------------------------------------------+-------------------------+---------+---------------------------------------+------+--------------------------------------+
+|    1 | SIMPLE      | p     | const  | uq_periodo_clave                           | uq_periodo_clave        | 24      | const                                 | 1    | Using index                          |
+|    1 | SIMPLE      | e     | index  | NULL                                       | uq_estudiante_matricula | 36      | NULL                                  | 60   | Using index                          |
+|    1 | SIMPLE      | i     | ref    | uq_inscripcion,idx_inscripcion_grupo_calif | uq_inscripcion          | 4       | gestion_universitaria.e.id_estudiante | 10   | Using where; Using index; Not exists |
+|    1 | SIMPLE      | g     | eq_ref | PRIMARY,idx_grupo_periodo_asignatura       | PRIMARY                 | 4       | gestion_universitaria.i.id_grupo      | 1    | Using where                          |
++------+-------------+-------+--------+--------------------------------------------+-------------------------+---------+---------------------------------------+------+--------------------------------------+
+4 rows in set (0.000 sec)
+
+--------------
+EXPLAIN
+SELECT e.matricula
+  FROM estudiante e
+ WHERE NOT EXISTS (SELECT 1
+                     FROM inscripcion i
+                     JOIN grupo g ON g.id_grupo = i.id_grupo
+                    WHERE i.id_estudiante = e.id_estudiante
+                      AND g.id_periodo = (SELECT id_periodo FROM periodo WHERE clave = '2026-2'))
+--------------
+
++------+--------------+---------+-------+---------------------------------------------------------------------------------+------------------------------+---------+----------------------------------+------+--------------------------+
+| id   | select_type  | table   | type  | possible_keys                                                                   | key                          | key_len | ref                              | rows | Extra                    |
++------+--------------+---------+-------+---------------------------------------------------------------------------------+------------------------------+---------+----------------------------------+------+--------------------------+
+|    1 | PRIMARY      | e       | index | NULL                                                                            | uq_estudiante_matricula      | 36      | NULL                             | 60   | Using where; Using index |
+|    2 | MATERIALIZED | g       | ref   | PRIMARY,uq_grupo_oferta,idx_grupo_profesor_periodo,idx_grupo_periodo_asignatura | idx_grupo_periodo_asignatura | 4       | const                            | 25   | Using where; Using index |
+|    2 | MATERIALIZED | i       | ref   | uq_inscripcion,idx_inscripcion_grupo_calif                                      | idx_inscripcion_grupo_calif  | 4       | gestion_universitaria.g.id_grupo | 7    |                          |
+|    3 | SUBQUERY     | periodo | const | uq_periodo_clave                                                                | uq_periodo_clave             | 24      | const                            | 1    | Using index              |
++------+--------------+---------+-------+---------------------------------------------------------------------------------+------------------------------+---------+----------------------------------+------+--------------------------+
+4 rows in set (0.001 sec)
+
+Bye

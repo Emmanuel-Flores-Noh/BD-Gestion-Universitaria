@@ -1,0 +1,428 @@
+/data/data/com.termux/files/usr/bin/mysql: Deprecated program name. It will be removed in a future release, use '/data/data/com.termux/files/usr/bin/mariadb' instead
+--------------
+INSERT INTO periodo (clave, descripcion, fecha_inicio, fecha_fin, estatus)
+VALUES ('2027-1', 'Enero-Junio 2027', '2027-01-11', '2027-06-04', 'PLANEADO')
+--------------
+
+Query OK, 1 row affected (0.003 sec)
+
+--------------
+SET @id_periodo = LAST_INSERT_ID()
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+INSERT INTO grupo (clave_grupo, id_asignatura, id_periodo, id_profesor,
+                   cupo_maximo, aula, horario)
+VALUES ('A',
+        (SELECT id_asignatura FROM asignatura WHERE clave = 'BDD301'),
+        @id_periodo,
+        (SELECT id_profesor FROM profesor WHERE num_empleado = 'D01005'),
+        6, 'LAB-2', 'LU-MI 09:00-11:00')
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+
+--------------
+SET @id_grupo = LAST_INSERT_ID()
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+SELECT g.id_grupo, a.clave, a.nombre AS asignatura, p.clave AS periodo,
+       g.clave_grupo, CONCAT_WS(' ', pr.nombre, pr.apellido_paterno) AS profesor,
+       g.cupo_maximo, g.estatus
+  FROM grupo g
+  JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+  JOIN periodo    p ON p.id_periodo    = g.id_periodo
+  JOIN profesor  pr ON pr.id_profesor  = g.id_profesor
+ WHERE g.id_grupo = @id_grupo
+--------------
+
++----------+--------+----------------+---------+-------------+-------------+-------------+---------+
+| id_grupo | clave  | asignatura     | periodo | clave_grupo | profesor    | cupo_maximo | estatus |
++----------+--------+----------------+---------+-------------+-------------+-------------+---------+
+|       76 | BDD301 | Bases de Datos | 2027-1  | A           | Raúl Rojas  |           6 | ABIERTO |
++----------+--------+----------------+---------+-------------+-------------+-------------+---------+
+1 row in set (0.001 sec)
+
+--------------
+CALL sp_inscribir('A25000001', @id_grupo)
+--------------
+
+Query OK, 6 rows affected (0.002 sec)
+
+--------------
+CALL sp_inscribir('A25000002', @id_grupo)
+--------------
+
+Query OK, 6 rows affected (0.001 sec)
+
+--------------
+CALL sp_inscribir('A26000003', @id_grupo)
+--------------
+
+Query OK, 6 rows affected (0.002 sec)
+
+--------------
+CALL sp_inscribir('A26000004', @id_grupo)
+--------------
+
+Query OK, 6 rows affected (0.002 sec)
+
+--------------
+CALL sp_inscribir('A25000005', @id_grupo)
+--------------
+
+Query OK, 6 rows affected (0.001 sec)
+
+--------------
+CALL sp_inscribir('A26000007', @id_grupo)
+--------------
+
+Query OK, 6 rows affected (0.002 sec)
+
+--------------
+SELECT matricula, estudiante, estatus_inscripcion, calificacion_final
+  FROM vw_lista_grupo
+ WHERE id_grupo = @id_grupo
+ ORDER BY estudiante
+--------------
+
++-----------+---------------------------+---------------------+--------------------+
+| matricula | estudiante                | estatus_inscripcion | calificacion_final |
++-----------+---------------------------+---------------------+--------------------+
+| A26000007 | Canché Martínez Iván      | INSCRITO            |               NULL |
+| A25000002 | Flores Gómez Miguel       | INSCRITO            |               NULL |
+| A26000004 | García Ortiz Juan         | INSCRITO            |               NULL |
+| A26000003 | Mendoza Guzmán Sofía      | INSCRITO            |               NULL |
+| A25000005 | Ramírez Rodríguez Elena   | INSCRITO            |               NULL |
+| A25000001 | Salazar Romero Carlos     | INSCRITO            |               NULL |
++-----------+---------------------------+---------------------+--------------------+
+6 rows in set (0.001 sec)
+
+--------------
+CALL sp_registrar_calificacion('A25000001', @id_grupo, 9.5)
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+
+--------------
+CALL sp_registrar_calificacion('A25000002', @id_grupo, 8.0)
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+
+--------------
+CALL sp_registrar_calificacion('A26000003', @id_grupo, 6.5)
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+
+--------------
+CALL sp_registrar_calificacion('A26000004', @id_grupo, 7.0)
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+
+--------------
+CALL sp_registrar_calificacion('A25000005', @id_grupo, 5.0)
+--------------
+
+Query OK, 1 row affected (0.002 sec)
+
+--------------
+CALL sp_registrar_calificacion('A26000007', @id_grupo, 10.0)
+--------------
+
+Query OK, 1 row affected (0.002 sec)
+
+--------------
+SELECT i.id_inscripcion, e.matricula,
+       CONCAT_WS(' ', e.apellido_paterno, e.apellido_materno, e.nombre) AS estudiante,
+       i.estatus, i.calificacion_final, i.fecha_calificacion,
+       IF(i.calificacion_final >= 7, 'APROBADO', 'REPROBADO') AS resultado
+  FROM inscripcion i
+  JOIN estudiante e ON e.id_estudiante = i.id_estudiante
+ WHERE i.id_grupo = @id_grupo
+ ORDER BY e.apellido_paterno
+--------------
+
++----------------+-----------+---------------------------+---------+--------------------+--------------------+-----------+
+| id_inscripcion | matricula | estudiante                | estatus | calificacion_final | fecha_calificacion | resultado |
++----------------+-----------+---------------------------+---------+--------------------+--------------------+-----------+
+|            603 | A26000007 | Canché Martínez Iván      | CURSADA |              10.00 | 2026-11-19         | APROBADO  |
+|            599 | A25000002 | Flores Gómez Miguel       | CURSADA |               8.00 | 2026-11-19         | APROBADO  |
+|            601 | A26000004 | García Ortiz Juan         | CURSADA |               7.00 | 2026-11-19         | APROBADO  |
+|            600 | A26000003 | Mendoza Guzmán Sofía      | CURSADA |               6.50 | 2026-11-19         | REPROBADO |
+|            602 | A25000005 | Ramírez Rodríguez Elena   | CURSADA |               5.00 | 2026-11-19         | REPROBADO |
+|            598 | A25000001 | Salazar Romero Carlos     | CURSADA |               9.50 | 2026-11-19         | APROBADO  |
++----------------+-----------+---------------------------+---------+--------------------+--------------------+-----------+
+6 rows in set (0.001 sec)
+
+--------------
+SELECT p.clave AS periodo, a.clave, a.nombre AS asignatura,
+       COUNT(i.calificacion_final)                AS evaluados,
+       SUM(i.calificacion_final >= 7)             AS aprobados,
+       SUM(i.calificacion_final <  7)             AS reprobados,
+       ROUND(100 * SUM(i.calificacion_final >= 7)
+             / NULLIF(COUNT(i.calificacion_final), 0), 1) AS pct_aprobacion,
+       ROUND(AVG(i.calificacion_final), 2)        AS promedio
+  FROM periodo p
+  JOIN grupo g       ON g.id_periodo    = p.id_periodo
+  JOIN asignatura a  ON a.id_asignatura = g.id_asignatura
+  JOIN inscripcion i ON i.id_grupo      = g.id_grupo
+ WHERE p.id_periodo = @id_periodo
+ GROUP BY p.clave, a.clave, a.nombre
+--------------
+
++---------+--------+----------------+-----------+-----------+------------+----------------+----------+
+| periodo | clave  | asignatura     | evaluados | aprobados | reprobados | pct_aprobacion | promedio |
++---------+--------+----------------+-----------+-----------+------------+----------------+----------+
+| 2027-1  | BDD301 | Bases de Datos |         6 |         4 |          2 |           66.7 |     7.67 |
++---------+--------+----------------+-----------+-----------+------------+----------------+----------+
+1 row in set (0.001 sec)
+
+--------------
+SELECT * FROM vw_carga_docente
+ WHERE num_empleado = 'D01005'
+ ORDER BY periodo
+--------------
+
++-------------+--------------+--------------------+---------+--------+--------------+
+| id_profesor | num_empleado | profesor           | periodo | grupos | horas_semana |
++-------------+--------------+--------------------+---------+--------+--------------+
+|           5 | D01005       | Raúl Rojas Medina  | 2025-1  |      1 |            5 |
+|           5 | D01005       | Raúl Rojas Medina  | 2025-2  |      2 |           11 |
+|           5 | D01005       | Raúl Rojas Medina  | 2026-1  |      3 |           16 |
+|           5 | D01005       | Raúl Rojas Medina  | 2026-2  |      3 |           17 |
+|           5 | D01005       | Raúl Rojas Medina  | 2027-1  |      1 |            6 |
++-------------+--------------+--------------------+---------+--------+--------------+
+5 rows in set (0.001 sec)
+
+--------------
+SELECT periodo, clave_asignatura, asignatura, calificacion_final, resultado
+  FROM vw_historial_academico
+ WHERE matricula = 'A25000001'
+ ORDER BY periodo, clave_asignatura
+--------------
+
++---------+------------------+-----------------------------------+--------------------+-----------+
+| periodo | clave_asignatura | asignatura                        | calificacion_final | resultado |
++---------+------------------+-----------------------------------+--------------------+-----------+
+| 2025-1  | COM101           | Comunicación Oral y Escrita       |               8.20 | APROBADA  |
+| 2025-1  | MAT101           | Cálculo Diferencial               |               8.40 | APROBADA  |
+| 2025-1  | MAT102           | Cálculo Integral                  |               8.30 | APROBADA  |
+| 2025-1  | MAT103           | Álgebra Lineal                    |               NULL | BAJA      |
+| 2025-1  | PRG101           | Fundamentos de Programación       |               NULL | BAJA      |
+| 2025-2  | ETI101           | Ética Profesional                 |               8.90 | APROBADA  |
+| 2025-2  | MAT103           | Álgebra Lineal                    |               9.10 | APROBADA  |
+| 2025-2  | PRG101           | Fundamentos de Programación       |               6.30 | REPROBADA |
+| 2025-2  | PRG201           | Programación Orientada a Objetos  |               8.30 | APROBADA  |
+| 2026-1  | BDD301           | Bases de Datos                    |               NULL | BAJA      |
+| 2026-1  | EDD201           | Estructuras de Datos              |               8.10 | APROBADA  |
+| 2026-1  | EST201           | Probabilidad y Estadística        |               5.80 | REPROBADA |
+| 2026-1  | PRG101           | Fundamentos de Programación       |               NULL | BAJA      |
+| 2026-2  | BDD301           | Bases de Datos                    |               NULL | EN CURSO  |
+| 2026-2  | EST201           | Probabilidad y Estadística        |               NULL | EN CURSO  |
+| 2026-2  | PRG101           | Fundamentos de Programación       |               NULL | EN CURSO  |
+| 2026-2  | SOP301           | Sistemas Operativos               |               NULL | EN CURSO  |
+| 2027-1  | BDD301           | Bases de Datos                    |               9.50 | APROBADA  |
++---------+------------------+-----------------------------------+--------------------+-----------+
+18 rows in set (0.001 sec)
+
+--------------
+INSERT INTO grupo (clave_grupo, id_asignatura, id_periodo, id_profesor, cupo_maximo)
+VALUES ('B', (SELECT id_asignatura FROM asignatura WHERE clave = 'BDD301'),
+        @id_periodo, 3, 30)
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+
+--------------
+SET @id_grupo_b = LAST_INSERT_ID()
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+CALL sp_inscribir('A26000008', @id_grupo_b)
+--------------
+
+Query OK, 6 rows affected (0.001 sec)
+
+ERROR 1062 (23000) at line 114: Duplicate entry '8-77' for key 'uq_inscripcion'
+ERROR 1452 (23000) at line 120: Cannot add or update a child row: a foreign key constraint fails (`gestion_universitaria`.`inscripcion`, CONSTRAINT `fk_inscripcion_grupo` FOREIGN KEY (`id_grupo`) REFERENCES `grupo` (`id_grupo`) ON UPDATE CASCADE)
+ERROR 1644 (45000) at line 125: RN-05: no existe inscripción para ese estudiante y grupo.
+ERROR 4025 (23000) at line 129: CONSTRAINT `ck_inscripcion_calif` failed for `gestion_universitaria`.`inscripcion`
+ERROR 1644 (45000) at line 135: RN-08: el grupo alcanzó su cupo máximo.
+ERROR 1644 (45000) at line 139: RN-06: el estudiante no está ACTIVO.
+ERROR 1644 (45000) at line 143: RN-01: la carrera indicada no está vigente.
+ERROR 1062 (23000) at line 151: Duplicate entry '12-5-A' for key 'uq_grupo_oferta'
+ERROR 1644 (45000) at line 158: RN-09: ya inscrito en otro grupo de esa asignatura en el periodo.
+ERROR 4025 (23000) at line 162: CONSTRAINT `ck_periodo_fechas` failed for `gestion_universitaria`.`periodo`
+ERROR 1451 (23000) at line 167: Cannot delete or update a parent row: a foreign key constraint fails (`gestion_universitaria`.`inscripcion`, CONSTRAINT `fk_inscripcion_estudiante` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiante` (`id_estudiante`) ON UPDATE CASCADE)
+ERROR 1451 (23000) at line 171: Cannot delete or update a parent row: a foreign key constraint fails (`gestion_universitaria`.`grupo`, CONSTRAINT `fk_grupo_profesor` FOREIGN KEY (`id_profesor`) REFERENCES `profesor` (`id_profesor`) ON UPDATE CASCADE)
+--------------
+INSERT INTO inscripcion (id_estudiante, id_grupo, fecha_inscripcion)
+VALUES ((SELECT id_estudiante FROM estudiante WHERE matricula = 'A26000008'),
+        @id_grupo_b, CURRENT_DATE)
+--------------
+
+--------------
+INSERT INTO inscripcion (id_estudiante, id_grupo, fecha_inscripcion)
+VALUES (8, 99999, CURRENT_DATE)
+--------------
+
+--------------
+CALL sp_registrar_calificacion('A26000008', @id_grupo, 9.0)
+--------------
+
+--------------
+UPDATE inscripcion
+   SET calificacion_final = 11
+ WHERE id_grupo = @id_grupo AND id_estudiante = 1
+--------------
+
+--------------
+CALL sp_inscribir('A25000009', @id_grupo)
+--------------
+
+--------------
+CALL sp_inscribir('A25000006', @id_grupo)
+--------------
+
+--------------
+INSERT INTO estudiante (matricula, nombre, apellido_paterno, curp,
+                        fecha_nacimiento, correo, fecha_ingreso, id_carrera)
+VALUES ('A27000999', 'Prueba', 'Liquidada', 'PRLX080101HYNXXX01',
+        '2008-01-01', 'a27000999@alumnos.uni.edu.mx', '2027-01-11',
+        (SELECT id_carrera FROM carrera WHERE clave = 'LIN'))
+--------------
+
+--------------
+INSERT INTO grupo (clave_grupo, id_asignatura, id_periodo, id_profesor)
+VALUES ('A', (SELECT id_asignatura FROM asignatura WHERE clave = 'BDD301'),
+        @id_periodo, 3)
+--------------
+
+--------------
+CALL sp_inscribir('A25000001', @id_grupo_b)
+--------------
+
+--------------
+INSERT INTO periodo (clave, descripcion, fecha_inicio, fecha_fin)
+VALUES ('2027-2', 'Periodo inválido', '2027-12-01', '2027-08-01')
+--------------
+
+--------------
+DELETE FROM estudiante WHERE matricula = 'A25000001'
+--------------
+
+--------------
+DELETE FROM profesor WHERE num_empleado = 'D01005'
+--------------
+
+--------------
+INSERT INTO carrera (clave, nombre, nivel, duracion_semestres, creditos_totales, fecha_creacion)
+VALUES ('TMP', 'Carrera temporal de prueba', 'LICENCIATURA', 8, 200, CURRENT_DATE)
+--------------
+
+Query OK, 1 row affected (0.000 sec)
+
+--------------
+SET @id_tmp = LAST_INSERT_ID()
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+INSERT INTO plan_estudio (id_carrera, id_asignatura, semestre)
+VALUES (@id_tmp, 1, 1), (@id_tmp, 5, 1), (@id_tmp, 6, 2)
+--------------
+
+Query OK, 3 rows affected (0.000 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT 'antes de borrar' AS momento, COUNT(*) AS filas_plan
+  FROM plan_estudio WHERE id_carrera = @id_tmp
+--------------
+
++-----------------+------------+
+| momento         | filas_plan |
++-----------------+------------+
+| antes de borrar |          3 |
++-----------------+------------+
+1 row in set (0.000 sec)
+
+--------------
+DELETE FROM carrera WHERE id_carrera = @id_tmp
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+
+--------------
+SELECT 'después de borrar' AS momento, COUNT(*) AS filas_plan
+  FROM plan_estudio WHERE id_carrera = @id_tmp
+--------------
+
++--------------------+------------+
+| momento            | filas_plan |
++--------------------+------------+
+| después de borrar  |          0 |
++--------------------+------------+
+1 row in set (0.000 sec)
+
+--------------
+SELECT 'antes' AS momento, id_grupo, COUNT(*) AS inscripciones
+  FROM inscripcion WHERE id_grupo = @id_grupo GROUP BY id_grupo
+--------------
+
++---------+----------+---------------+
+| momento | id_grupo | inscripciones |
++---------+----------+---------------+
+| antes   |       76 |             6 |
++---------+----------+---------------+
+1 row in set (0.000 sec)
+
+--------------
+UPDATE grupo SET id_grupo = 9000 WHERE id_grupo = @id_grupo
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SET @id_grupo = 9000
+--------------
+
+Query OK, 0 rows affected (0.000 sec)
+
+--------------
+SELECT 'después' AS momento, id_grupo, COUNT(*) AS inscripciones
+  FROM inscripcion WHERE id_grupo = @id_grupo GROUP BY id_grupo
+--------------
+
++----------+----------+---------------+
+| momento  | id_grupo | inscripciones |
++----------+----------+---------------+
+| después  |     9000 |             6 |
++----------+----------+---------------+
+1 row in set (0.000 sec)
+
+--------------
+UPDATE grupo SET estatus = 'CERRADO' WHERE id_grupo = @id_grupo
+--------------
+
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+ERROR 1644 (45000) at line 203: RN-07: el grupo no está ABIERTO para inscripción.
+--------------
+CALL sp_inscribir('A26000008', @id_grupo)
+--------------
+
+Bye

@@ -1,0 +1,69 @@
+erDiagram
+    CARRERA ||--o{ ESTUDIANTE   : "pertenece (R1)"
+    CARRERA }o--o{ ASIGNATURA   : "plan de estudio (R2)"
+    ASIGNATURA ||--o{ GRUPO     : "se oferta en (R3)"
+    PERIODO    ||--o{ GRUPO     : "abre (R4)"
+    PROFESOR   ||--o{ GRUPO     : "imparte (R5)"
+    ESTUDIANTE }o--o{ GRUPO     : "se inscribe (R6)"
+
+    CARRERA {
+        int id_carrera PK
+        string clave UK
+        string nombre UK
+        enum nivel
+        int duracion_semestres
+        int creditos_totales
+        enum estatus "VIGENTE | LIQUIDADA"
+        date fecha_creacion
+    }
+    ASIGNATURA {
+        int id_asignatura PK
+        string clave UK
+        string nombre
+        int creditos
+        int horas_teoria
+        int horas_practica
+        enum estatus
+    }
+    PERIODO {
+        int id_periodo PK
+        string clave UK "AAAA-N"
+        string descripcion
+        date fecha_inicio
+        date fecha_fin
+        enum estatus "PLANEADO | EN_CURSO | CERRADO"
+    }
+    PROFESOR {
+        int id_profesor PK
+        string num_empleado UK
+        string nombre
+        string apellido_paterno
+        string apellido_materno
+        string rfc UK
+        string correo UK
+        enum grado_academico
+        enum tipo_contrato
+        date fecha_contratacion
+        enum estatus
+    }
+    ESTUDIANTE {
+        int id_estudiante PK
+        string matricula UK
+        string nombre
+        string apellido_paterno
+        string apellido_materno
+        string curp UK
+        date fecha_nacimiento
+        string correo UK
+        string telefono
+        date fecha_ingreso
+        enum estatus
+    }
+    GRUPO {
+        int id_grupo PK
+        string clave_grupo
+        int cupo_maximo
+        string aula
+        string horario
+        enum estatus "ABIERTO | CERRADO | CANCELADO"
+    }

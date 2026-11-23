@@ -1,0 +1,54 @@
+erDiagram
+    CARRERA      ||--o{ ESTUDIANTE   : "1:N"
+    CARRERA      ||--o{ PLAN_ESTUDIO : "1:N"
+    ASIGNATURA   ||--o{ PLAN_ESTUDIO : "1:N"
+    ASIGNATURA   ||--o{ GRUPO        : "1:N"
+    PERIODO      ||--o{ GRUPO        : "1:N"
+    PROFESOR     ||--o{ GRUPO        : "1:N"
+    ESTUDIANTE   ||--o{ INSCRIPCION  : "1:N"
+    GRUPO        ||--o{ INSCRIPCION  : "1:N"
+
+    PLAN_ESTUDIO {
+        int id_carrera PK,FK
+        int id_asignatura PK,FK
+        int semestre
+        enum caracter "OBLIGATORIA | OPTATIVA"
+    }
+    INSCRIPCION {
+        int id_inscripcion PK
+        int id_estudiante FK "UK con id_grupo"
+        int id_grupo FK "UK con id_estudiante"
+        date fecha_inscripcion
+        enum estatus "INSCRITO | BAJA | CURSADA"
+        decimal calificacion_final "0-10, NULL si no evaluada"
+        date fecha_calificacion
+    }
+    GRUPO {
+        int id_grupo PK
+        string clave_grupo
+        int id_asignatura FK
+        int id_periodo FK
+        int id_profesor FK
+        int cupo_maximo
+    }
+    ESTUDIANTE {
+        int id_estudiante PK
+        string matricula UK
+        int id_carrera FK
+    }
+    CARRERA {
+        int id_carrera PK
+        string clave UK
+    }
+    ASIGNATURA {
+        int id_asignatura PK
+        string clave UK
+    }
+    PERIODO {
+        int id_periodo PK
+        string clave UK
+    }
+    PROFESOR {
+        int id_profesor PK
+        string num_empleado UK
+    }
