@@ -145,9 +145,9 @@ SELECT a.clave,
 | clave  | grupo | cupo_maximo | inscritos |
 +--------+-------+-------------+-----------+
 | ETI101 | A     |          35 |         5 |
+| PRG101 | A     |          35 |         4 |
 | MAT101 | A     |          35 |         4 |
 | COM101 | A     |          35 |         4 |
-| PRG101 | A     |          35 |         4 |
 +--------+-------+-------------+-----------+
 4 rows in set (0.000 sec)
 
@@ -193,8 +193,8 @@ SELECT e.matricula,
 | A26000007 | Canché Martínez Iván        |        2 |     8.50 |
 | A25000009 | Sánchez Martínez Patricia   |        2 |     8.25 |
 | A25000002 | Flores Gómez Miguel         |        3 |     7.67 |
-| A26000012 | Morales Flores Rosa         |        1 |     7.50 |
 | A25000006 | Torres González Juan        |        1 |     7.50 |
+| A26000012 | Morales Flores Rosa         |        1 |     7.50 |
 | A26000008 | García Gutiérrez Raúl       |        2 |     6.75 |
 | A26000003 | Mendoza Guzmán Sofía        |        2 |     6.75 |
 | A25000005 | Ramírez Rodríguez Elena     |        2 |     6.50 |
@@ -223,7 +223,7 @@ SELECT a.clave,
 | ETI101 | Ética Profesional              |         5 |        4 |
 | ADM101 | Fundamentos de Administración  |         4 |        5 |
 +--------+--------------------------------+-----------+----------+
-5 rows in set (0.001 sec)
+5 rows in set (0.000 sec)
 
 --------------
 SELECT pr.num_empleado,

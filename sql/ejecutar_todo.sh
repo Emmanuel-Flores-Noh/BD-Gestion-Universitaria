@@ -8,9 +8,15 @@ CLI="$(command -v mariadb || command -v mysql)"
 EV=docs/markdown/01_Reporte_Tecnico/evidencias
 mkdir -p "$EV"
 
-echo "1/5 DDL";       "$CLI" -u "$U" --table -vvv < sql/01_ddl.sql            > "$EV/01_ddl_salida.txt" 2>&1
-echo "2/5 DML";       "$CLI" -u "$U" --table -vvv < sql/02_dml.sql            > "$EV/02_dml_salida.txt" 2>&1
-echo "3/5 Consultas"; "$CLI" -u "$U" --table -vvv < sql/03_consultas.sql      > "$EV/03_consultas_salida.txt" 2>&1
-echo "4/5 EXPLAIN";   "$CLI" -u "$U" --table -vvv < sql/04_indices_explain.sql > "$EV/04_explain_salida.txt" 2>&1
-echo "5/5 Demo";      "$CLI" -u "$U" --table -vvv --force < sql/05_demo.sql   > "$EV/05_demo_salida.txt" 2>&1
+# stdbuf evita que los errores queden desordenados respecto al resto de la salida
+run() {
+  if command -v stdbuf >/dev/null; then stdbuf -o0 "$CLI" -u "$U" --table -vvv "$@"
+  else "$CLI" -u "$U" --table -vvv "$@"; fi
+}
+
+echo "1/5 DDL";       run < sql/01_ddl.sql            > "$EV/01_ddl_salida.txt" 2>&1
+echo "2/5 DML";       run < sql/02_dml.sql            > "$EV/02_dml_salida.txt" 2>&1
+echo "3/5 Consultas"; run < sql/03_consultas.sql      > "$EV/03_consultas_salida.txt" 2>&1
+echo "4/5 EXPLAIN";   run < sql/04_indices_explain.sql > "$EV/04_explain_salida.txt" 2>&1
+echo "5/5 Demo";      run --force < sql/05_demo.sql   > "$EV/05_demo_salida.txt" 2>&1
 echo "Listo. Evidencias en $EV/"

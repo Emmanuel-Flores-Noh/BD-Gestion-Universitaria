@@ -60,7 +60,7 @@ INSERT INTO profesor (id_profesor, num_empleado, nombre, apellido_paterno, apell
   (4, 'D01005', 'Raúl',   'Rojas',    'Medina',  'ROMR810926JDG', 'raul.rojas@docentes.uni.edu.mx',      'MAESTRIA',  'TIEMPO_COMPLETO', '2019-08-01')
 --------------
 
-Query OK, 4 rows affected (0.002 sec)
+Query OK, 4 rows affected (0.001 sec)
 Records: 4  Duplicates: 0  Warnings: 0
 
 --------------
@@ -79,7 +79,7 @@ INSERT INTO estudiante (id_estudiante, matricula, nombre, apellido_paterno, apel
   (12, 'A26000012', 'Rosa',     'Morales', 'Flores',    'MOFR070518MYNVSP08', '2007-05-18', 'a26000012@alumnos.uni.edu.mx', '9994526309', '2026-01-12', 3)
 --------------
 
-Query OK, 12 rows affected (0.002 sec)
+Query OK, 12 rows affected (0.001 sec)
 Records: 12  Duplicates: 0  Warnings: 0
 
 --------------
@@ -94,7 +94,7 @@ INSERT INTO grupo (id_grupo, clave_grupo, id_asignatura, id_periodo, id_profesor
   (8, 'A', 4, 2, 2, 35, 'LAB-1', 'MA-JU-VI 09:00-11:00')
 --------------
 
-Query OK, 8 rows affected (0.001 sec)
+Query OK, 8 rows affected (0.002 sec)
 Records: 8  Duplicates: 0  Warnings: 0
 
 --------------
@@ -123,7 +123,7 @@ INSERT INTO inscripcion (id_estudiante, id_grupo, fecha_inscripcion, estatus, ca
   (12, 4, '2026-01-08', 'CURSADA', 7.5, '2026-06-01')
 --------------
 
-Query OK, 22 rows affected (0.006 sec)
+Query OK, 22 rows affected (0.005 sec)
 Records: 22  Duplicates: 0  Warnings: 0
 
 --------------
@@ -134,7 +134,7 @@ INSERT INTO inscripcion (id_estudiante, id_grupo, fecha_inscripcion) VALUES
   (2, 8, '2026-08-05'), (3, 8, '2026-08-05'), (7, 8, '2026-08-05'), (8, 8, '2026-08-05')
 --------------
 
-Query OK, 17 rows affected (0.004 sec)
+Query OK, 17 rows affected (0.002 sec)
 Records: 17  Duplicates: 0  Warnings: 0
 
 --------------
@@ -148,7 +148,7 @@ Rows matched: 4  Changed: 4  Warnings: 0
 UPDATE estudiante SET estatus = 'BAJA_TEMPORAL' WHERE matricula = 'A25000006'
 --------------
 
-Query OK, 1 row affected (0.002 sec)
+Query OK, 1 row affected (0.001 sec)
 Rows matched: 1  Changed: 1  Warnings: 0
 
 --------------
@@ -174,6 +174,6 @@ UNION ALL SELECT 'inscripcion',  COUNT(*) FROM inscripcion
 | grupo        |         8 |
 | inscripcion  |        39 |
 +--------------+-----------+
-8 rows in set (0.001 sec)
+8 rows in set (0.000 sec)
 
 Bye

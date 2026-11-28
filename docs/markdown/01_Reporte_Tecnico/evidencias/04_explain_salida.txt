@@ -13,7 +13,7 @@ ANALYZE TABLE carrera, estudiante, profesor, periodo, asignatura, grupo, inscrip
 | gestion_universitaria.grupo       | analyze | status   | OK       |
 | gestion_universitaria.inscripcion | analyze | status   | OK       |
 +-----------------------------------+---------+----------+----------+
-7 rows in set (0.009 sec)
+7 rows in set (0.008 sec)
 
 --------------
 SELECT table_name AS tabla,

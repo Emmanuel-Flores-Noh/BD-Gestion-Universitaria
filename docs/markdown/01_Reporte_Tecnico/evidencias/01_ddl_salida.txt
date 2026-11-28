@@ -2,7 +2,7 @@
 DROP DATABASE IF EXISTS gestion_universitaria
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.000 sec)
+Query OK, 11 rows affected (0.025 sec)
 
 --------------
 CREATE DATABASE gestion_universitaria
@@ -21,7 +21,7 @@ CREATE TABLE carrera (
   creditos_totales   SMALLINT UNSIGNED NOT NULL,
   estatus            ENUM('VIGENTE','LIQUIDADA') NOT NULL DEFAULT 'VIGENTE',
   fecha_creacion     DATE NOT NULL,
-  CONSTRAINT pk_carrera          PRIMARY KEY (id_carrera),
+  PRIMARY KEY (id_carrera),
   CONSTRAINT uq_carrera_clave    UNIQUE (clave),
   CONSTRAINT uq_carrera_nombre   UNIQUE (nombre),
   CONSTRAINT ck_carrera_duracion CHECK (duracion_semestres BETWEEN 6 AND 14),
@@ -29,7 +29,7 @@ CREATE TABLE carrera (
 )
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.013 sec)
+Query OK, 0 rows affected (0.005 sec)
 
 --------------
 CREATE TABLE asignatura (
@@ -40,14 +40,14 @@ CREATE TABLE asignatura (
   horas_teoria   TINYINT UNSIGNED NOT NULL DEFAULT 0,
   horas_practica TINYINT UNSIGNED NOT NULL DEFAULT 0,
   estatus        ENUM('ACTIVA','INACTIVA') NOT NULL DEFAULT 'ACTIVA',
-  CONSTRAINT pk_asignatura          PRIMARY KEY (id_asignatura),
+  PRIMARY KEY (id_asignatura),
   CONSTRAINT uq_asignatura_clave    UNIQUE (clave),
   CONSTRAINT ck_asignatura_creditos CHECK (creditos BETWEEN 1 AND 20),
   CONSTRAINT ck_asignatura_horas    CHECK (horas_teoria + horas_practica > 0)
 )
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.006 sec)
+Query OK, 0 rows affected (0.005 sec)
 
 --------------
 CREATE TABLE plan_estudio (
@@ -55,7 +55,7 @@ CREATE TABLE plan_estudio (
   id_asignatura INT UNSIGNED NOT NULL,
   semestre      TINYINT UNSIGNED NOT NULL,
   caracter      ENUM('OBLIGATORIA','OPTATIVA') NOT NULL DEFAULT 'OBLIGATORIA',
-  CONSTRAINT pk_plan_estudio    PRIMARY KEY (id_carrera, id_asignatura),
+  PRIMARY KEY (id_carrera, id_asignatura),
   CONSTRAINT fk_plan_carrera    FOREIGN KEY (id_carrera) REFERENCES carrera (id_carrera)
     ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_plan_asignatura FOREIGN KEY (id_asignatura) REFERENCES asignatura (id_asignatura)
@@ -64,7 +64,7 @@ CREATE TABLE plan_estudio (
 )
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.006 sec)
+Query OK, 0 rows affected (0.007 sec)
 
 --------------
 CREATE TABLE periodo (
@@ -74,14 +74,14 @@ CREATE TABLE periodo (
   fecha_inicio DATE NOT NULL,
   fecha_fin    DATE NOT NULL,
   estatus      ENUM('PLANEADO','EN_CURSO','CERRADO') NOT NULL DEFAULT 'PLANEADO',
-  CONSTRAINT pk_periodo        PRIMARY KEY (id_periodo),
+  PRIMARY KEY (id_periodo),
   CONSTRAINT uq_periodo_clave  UNIQUE (clave),
   CONSTRAINT ck_periodo_fechas CHECK (fecha_fin > fecha_inicio),
   CONSTRAINT ck_periodo_clave  CHECK (clave REGEXP '^[0-9]{4}-[12]$')
 )
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.007 sec)
+Query OK, 0 rows affected (0.005 sec)
 
 --------------
 CREATE TABLE profesor (
@@ -96,7 +96,7 @@ CREATE TABLE profesor (
   tipo_contrato      ENUM('TIEMPO_COMPLETO','MEDIO_TIEMPO','ASIGNATURA') NOT NULL,
   fecha_contratacion DATE NOT NULL,
   estatus            ENUM('ACTIVO','LICENCIA','BAJA') NOT NULL DEFAULT 'ACTIVO',
-  CONSTRAINT pk_profesor          PRIMARY KEY (id_profesor),
+  PRIMARY KEY (id_profesor),
   CONSTRAINT uq_profesor_empleado UNIQUE (num_empleado),
   CONSTRAINT uq_profesor_rfc      UNIQUE (rfc),
   CONSTRAINT uq_profesor_correo   UNIQUE (correo),
@@ -104,7 +104,7 @@ CREATE TABLE profesor (
 )
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.007 sec)
+Query OK, 0 rows affected (0.008 sec)
 
 --------------
 CREATE TABLE estudiante (
@@ -120,7 +120,7 @@ CREATE TABLE estudiante (
   fecha_ingreso    DATE NOT NULL,
   estatus          ENUM('ACTIVO','BAJA_TEMPORAL','BAJA_DEFINITIVA','EGRESADO') NOT NULL DEFAULT 'ACTIVO',
   id_carrera       INT UNSIGNED NOT NULL,
-  CONSTRAINT pk_estudiante           PRIMARY KEY (id_estudiante),
+  PRIMARY KEY (id_estudiante),
   CONSTRAINT uq_estudiante_matricula UNIQUE (matricula),
   CONSTRAINT uq_estudiante_curp      UNIQUE (curp),
   CONSTRAINT uq_estudiante_correo    UNIQUE (correo),
@@ -131,7 +131,7 @@ CREATE TABLE estudiante (
 )
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.008 sec)
+Query OK, 0 rows affected (0.008 sec)
 
 --------------
 CREATE TABLE grupo (
@@ -144,7 +144,7 @@ CREATE TABLE grupo (
   aula          VARCHAR(10),
   horario       VARCHAR(40),             
   estatus       ENUM('ABIERTO','CERRADO','CANCELADO') NOT NULL DEFAULT 'ABIERTO',
-  CONSTRAINT pk_grupo            PRIMARY KEY (id_grupo),
+  PRIMARY KEY (id_grupo),
   CONSTRAINT uq_grupo_oferta     UNIQUE (id_asignatura, id_periodo, clave_grupo),
   CONSTRAINT fk_grupo_asignatura FOREIGN KEY (id_asignatura) REFERENCES asignatura (id_asignatura)
     ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -156,7 +156,7 @@ CREATE TABLE grupo (
 )
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.008 sec)
+Query OK, 0 rows affected (0.009 sec)
 
 --------------
 CREATE TABLE inscripcion (
@@ -167,7 +167,7 @@ CREATE TABLE inscripcion (
   estatus            ENUM('INSCRITO','BAJA','CURSADA') NOT NULL DEFAULT 'INSCRITO',
   calificacion_final DECIMAL(4,2),
   fecha_calificacion DATE,
-  CONSTRAINT pk_inscripcion            PRIMARY KEY (id_inscripcion),
+  PRIMARY KEY (id_inscripcion),
   CONSTRAINT uq_inscripcion            UNIQUE (id_estudiante, id_grupo),
   CONSTRAINT fk_inscripcion_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_estudiante)
     ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -179,41 +179,41 @@ CREATE TABLE inscripcion (
 )
 --------------
 
-Query OK, 0 rows affected, 1 warning (0.007 sec)
+Query OK, 0 rows affected (0.008 sec)
 
 --------------
 CREATE INDEX idx_estudiante_carrera_nombre ON estudiante (id_carrera, apellido_paterno, apellido_materno, nombre)
---------------
-
-Query OK, 0 rows affected (0.012 sec)
-Records: 0  Duplicates: 0  Warnings: 0
-
---------------
-CREATE INDEX idx_profesor_apellidos        ON profesor (apellido_paterno, apellido_materno, nombre)
---------------
-
-Query OK, 0 rows affected (0.013 sec)
-Records: 0  Duplicates: 0  Warnings: 0
-
---------------
-CREATE INDEX idx_grupo_profesor_periodo    ON grupo (id_profesor, id_periodo)
 --------------
 
 Query OK, 0 rows affected (0.015 sec)
 Records: 0  Duplicates: 0  Warnings: 0
 
 --------------
+CREATE INDEX idx_profesor_apellidos        ON profesor (apellido_paterno, apellido_materno, nombre)
+--------------
+
+Query OK, 0 rows affected (0.012 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+CREATE INDEX idx_grupo_profesor_periodo    ON grupo (id_profesor, id_periodo)
+--------------
+
+Query OK, 0 rows affected (0.013 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
 CREATE INDEX idx_grupo_periodo_asignatura  ON grupo (id_periodo, id_asignatura)
 --------------
 
-Query OK, 0 rows affected (0.014 sec)
+Query OK, 0 rows affected (0.012 sec)
 Records: 0  Duplicates: 0  Warnings: 0
 
 --------------
 CREATE INDEX idx_inscripcion_grupo_calif   ON inscripcion (id_grupo, estatus, calificacion_final)
 --------------
 
-Query OK, 0 rows affected (0.014 sec)
+Query OK, 0 rows affected (0.013 sec)
 Records: 0  Duplicates: 0  Warnings: 0
 
 --------------
@@ -226,7 +226,7 @@ BEGIN
 END
 --------------
 
-Query OK, 0 rows affected (0.005 sec)
+Query OK, 0 rows affected (0.004 sec)
 
 --------------
 CREATE TRIGGER trg_estudiante_bu BEFORE UPDATE ON estudiante
@@ -239,7 +239,7 @@ BEGIN
 END
 --------------
 
-Query OK, 0 rows affected (0.009 sec)
+Query OK, 0 rows affected (0.006 sec)
 
 --------------
 CREATE TRIGGER trg_inscripcion_bi BEFORE INSERT ON inscripcion
@@ -279,7 +279,7 @@ BEGIN
 END
 --------------
 
-Query OK, 0 rows affected (0.005 sec)
+Query OK, 0 rows affected (0.004 sec)
 
 --------------
 CREATE TRIGGER trg_inscripcion_bu BEFORE UPDATE ON inscripcion
@@ -296,7 +296,7 @@ BEGIN
 END
 --------------
 
-Query OK, 0 rows affected (0.009 sec)
+Query OK, 0 rows affected (0.007 sec)
 
 --------------
 CREATE OR REPLACE VIEW vw_lista_grupo AS
@@ -318,7 +318,7 @@ SELECT g.id_grupo,
   JOIN estudiante  e  ON e.id_estudiante = i.id_estudiante
 --------------
 
-Query OK, 0 rows affected (0.004 sec)
+Query OK, 0 rows affected (0.003 sec)
 
 --------------
 CREATE OR REPLACE VIEW vw_carga_docente AS
@@ -335,7 +335,7 @@ SELECT pr.num_empleado,
  GROUP BY pr.id_profesor, pr.num_empleado, profesor, p.clave
 --------------
 
-Query OK, 0 rows affected (0.004 sec)
+Query OK, 0 rows affected (0.002 sec)
 
 --------------
 CREATE OR REPLACE VIEW vw_historial_academico AS
@@ -356,7 +356,7 @@ SELECT e.matricula,
   JOIN asignatura  a ON a.id_asignatura = g.id_asignatura
 --------------
 
-Query OK, 0 rows affected (0.003 sec)
+Query OK, 0 rows affected (0.002 sec)
 
 --------------
 CREATE PROCEDURE sp_inscribir(IN p_matricula CHAR(9), IN p_id_grupo INT UNSIGNED)
@@ -371,7 +371,7 @@ BEGIN
 END
 --------------
 
-Query OK, 0 rows affected (0.003 sec)
+Query OK, 0 rows affected (0.002 sec)
 
 --------------
 CREATE PROCEDURE sp_registrar_calificacion(IN p_matricula CHAR(9),
@@ -388,6 +388,6 @@ BEGIN
 END
 --------------
 
-Query OK, 0 rows affected (0.004 sec)
+Query OK, 0 rows affected (0.002 sec)
 
 Bye

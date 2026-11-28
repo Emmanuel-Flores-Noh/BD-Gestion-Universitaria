@@ -19,7 +19,7 @@ CREATE TABLE carrera (
   creditos_totales   SMALLINT UNSIGNED NOT NULL,
   estatus            ENUM('VIGENTE','LIQUIDADA') NOT NULL DEFAULT 'VIGENTE',
   fecha_creacion     DATE NOT NULL,
-  CONSTRAINT pk_carrera          PRIMARY KEY (id_carrera),
+  PRIMARY KEY (id_carrera),
   CONSTRAINT uq_carrera_clave    UNIQUE (clave),
   CONSTRAINT uq_carrera_nombre   UNIQUE (nombre),
   CONSTRAINT ck_carrera_duracion CHECK (duracion_semestres BETWEEN 6 AND 14),
@@ -34,7 +34,7 @@ CREATE TABLE asignatura (
   horas_teoria   TINYINT UNSIGNED NOT NULL DEFAULT 0,
   horas_practica TINYINT UNSIGNED NOT NULL DEFAULT 0,
   estatus        ENUM('ACTIVA','INACTIVA') NOT NULL DEFAULT 'ACTIVA',
-  CONSTRAINT pk_asignatura          PRIMARY KEY (id_asignatura),
+  PRIMARY KEY (id_asignatura),
   CONSTRAINT uq_asignatura_clave    UNIQUE (clave),
   CONSTRAINT ck_asignatura_creditos CHECK (creditos BETWEEN 1 AND 20),
   CONSTRAINT ck_asignatura_horas    CHECK (horas_teoria + horas_practica > 0)
@@ -46,7 +46,7 @@ CREATE TABLE plan_estudio (
   id_asignatura INT UNSIGNED NOT NULL,
   semestre      TINYINT UNSIGNED NOT NULL,
   caracter      ENUM('OBLIGATORIA','OPTATIVA') NOT NULL DEFAULT 'OBLIGATORIA',
-  CONSTRAINT pk_plan_estudio    PRIMARY KEY (id_carrera, id_asignatura),
+  PRIMARY KEY (id_carrera, id_asignatura),
   CONSTRAINT fk_plan_carrera    FOREIGN KEY (id_carrera) REFERENCES carrera (id_carrera)
     ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_plan_asignatura FOREIGN KEY (id_asignatura) REFERENCES asignatura (id_asignatura)
@@ -61,7 +61,7 @@ CREATE TABLE periodo (
   fecha_inicio DATE NOT NULL,
   fecha_fin    DATE NOT NULL,
   estatus      ENUM('PLANEADO','EN_CURSO','CERRADO') NOT NULL DEFAULT 'PLANEADO',
-  CONSTRAINT pk_periodo        PRIMARY KEY (id_periodo),
+  PRIMARY KEY (id_periodo),
   CONSTRAINT uq_periodo_clave  UNIQUE (clave),
   CONSTRAINT ck_periodo_fechas CHECK (fecha_fin > fecha_inicio),
   CONSTRAINT ck_periodo_clave  CHECK (clave REGEXP '^[0-9]{4}-[12]$')
@@ -79,7 +79,7 @@ CREATE TABLE profesor (
   tipo_contrato      ENUM('TIEMPO_COMPLETO','MEDIO_TIEMPO','ASIGNATURA') NOT NULL,
   fecha_contratacion DATE NOT NULL,
   estatus            ENUM('ACTIVO','LICENCIA','BAJA') NOT NULL DEFAULT 'ACTIVO',
-  CONSTRAINT pk_profesor          PRIMARY KEY (id_profesor),
+  PRIMARY KEY (id_profesor),
   CONSTRAINT uq_profesor_empleado UNIQUE (num_empleado),
   CONSTRAINT uq_profesor_rfc      UNIQUE (rfc),
   CONSTRAINT uq_profesor_correo   UNIQUE (correo),
@@ -100,7 +100,7 @@ CREATE TABLE estudiante (
   fecha_ingreso    DATE NOT NULL,
   estatus          ENUM('ACTIVO','BAJA_TEMPORAL','BAJA_DEFINITIVA','EGRESADO') NOT NULL DEFAULT 'ACTIVO',
   id_carrera       INT UNSIGNED NOT NULL,
-  CONSTRAINT pk_estudiante           PRIMARY KEY (id_estudiante),
+  PRIMARY KEY (id_estudiante),
   CONSTRAINT uq_estudiante_matricula UNIQUE (matricula),
   CONSTRAINT uq_estudiante_curp      UNIQUE (curp),
   CONSTRAINT uq_estudiante_correo    UNIQUE (correo),
@@ -121,7 +121,7 @@ CREATE TABLE grupo (
   aula          VARCHAR(10),
   horario       VARCHAR(40),             -- 'LU-MI 07:00-09:00'
   estatus       ENUM('ABIERTO','CERRADO','CANCELADO') NOT NULL DEFAULT 'ABIERTO',
-  CONSTRAINT pk_grupo            PRIMARY KEY (id_grupo),
+  PRIMARY KEY (id_grupo),
   CONSTRAINT uq_grupo_oferta     UNIQUE (id_asignatura, id_periodo, clave_grupo),
   CONSTRAINT fk_grupo_asignatura FOREIGN KEY (id_asignatura) REFERENCES asignatura (id_asignatura)
     ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -141,7 +141,7 @@ CREATE TABLE inscripcion (
   estatus            ENUM('INSCRITO','BAJA','CURSADA') NOT NULL DEFAULT 'INSCRITO',
   calificacion_final DECIMAL(4,2),
   fecha_calificacion DATE,
-  CONSTRAINT pk_inscripcion            PRIMARY KEY (id_inscripcion),
+  PRIMARY KEY (id_inscripcion),
   CONSTRAINT uq_inscripcion            UNIQUE (id_estudiante, id_grupo),
   CONSTRAINT fk_inscripcion_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_estudiante)
     ON UPDATE CASCADE ON DELETE RESTRICT,

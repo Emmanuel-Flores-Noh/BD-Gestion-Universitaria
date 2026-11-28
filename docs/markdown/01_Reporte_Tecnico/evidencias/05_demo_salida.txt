@@ -40,7 +40,7 @@ Query OK, 0 rows affected (0.000 sec)
 CALL sp_inscribir('A25000001', @grupo)
 --------------
 
-Query OK, 4 rows affected (0.002 sec)
+Query OK, 4 rows affected (0.001 sec)
 
 --------------
 CALL sp_inscribir('A25000002', @grupo)
@@ -52,7 +52,7 @@ Query OK, 4 rows affected (0.001 sec)
 CALL sp_inscribir('A26000003', @grupo)
 --------------
 
-Query OK, 4 rows affected (0.002 sec)
+Query OK, 4 rows affected (0.001 sec)
 
 --------------
 CALL sp_inscribir('A26000004', @grupo)
@@ -89,7 +89,7 @@ SELECT matricula, estudiante, estatus_inscripcion, calificacion_final
 | A25000005 | Ramírez Rodríguez Elena   | INSCRITO            |               NULL |
 | A25000001 | Salazar Romero Carlos     | INSCRITO            |               NULL |
 +-----------+---------------------------+---------------------+--------------------+
-6 rows in set (0.001 sec)
+6 rows in set (0.000 sec)
 
 --------------
 CALL sp_registrar_calificacion('A25000001', @grupo, 9.5)
@@ -139,13 +139,7 @@ SELECT matricula, estudiante, estatus_inscripcion, calificacion_final,
 | matricula | estudiante                | estatus_inscripcion | calificacion_final | resultado |
 +-----------+---------------------------+---------------------+--------------------+-----------+
 | A26000007 | Canché Martínez Iván      | CURSADA             |              10.00 | APROBADO  |
-| A25000002 | Flores Gómez Miguel       | CURSADA           ERROR 1062 (23000) at line 79: Duplicate entry '8-10' for key 'uq_inscripcion'
-ERROR 1452 (23000) at line 83: Cannot add or update a child row: a foreign key constraint fails (`gestion_universitaria`.`inscripcion`, CONSTRAINT `fk_inscripcion_grupo` FOREIGN KEY (`id_grupo`) REFERENCES `grupo` (`id_grupo`) ON UPDATE CASCADE)
-ERROR 1644 (45000) at line 87: RN-05: no existe inscripción para ese estudiante y grupo.
-ERROR 4025 (23000) at line 90: CONSTRAINT `ck_inscripcion_calif` failed for `gestion_universitaria`.`inscripcion`
-ERROR 1644 (45000) at line 93: RN-08: el grupo alcanzó su cupo máximo.
-ERROR 1644 (45000) at line 96: RN-06: el estudiante no está ACTIVO.
-  |               8.00 | APROBADO  |
+| A25000002 | Flores Gómez Miguel       | CURSADA             |               8.00 | APROBADO  |
 | A26000004 | García Ortiz Juan         | CURSADA             |               7.00 | APROBADO  |
 | A26000003 | Mendoza Guzmán Sofía      | CURSADA             |               6.50 | REPROBADO |
 | A25000005 | Ramírez Rodríguez Elena   | CURSADA             |               5.00 | REPROBADO |
@@ -198,7 +192,7 @@ SELECT periodo, clave_asignatura, asignatura, calificacion_final, resultado
 | 2026-2  | ETI101           | Ética Profesional            |               NULL | EN CURSO  |
 | 2027-1  | BDD301           | Bases de Datos               |               9.50 | APROBADA  |
 +---------+------------------+------------------------------+--------------------+-----------+
-5 rows in set (0.001 sec)
+5 rows in set (0.000 sec)
 
 --------------
 INSERT INTO grupo (clave_grupo, id_asignatura, id_periodo, id_profesor)
@@ -224,62 +218,67 @@ INSERT INTO inscripcion (id_estudiante, id_grupo, fecha_inscripcion)
 VALUES ((SELECT id_estudiante FROM estudiante WHERE matricula = 'A26000008'), @grupo_b, CURRENT_DATE)
 --------------
 
+ERROR 1062 (23000) at line 79: Duplicate entry '8-10' for key 'uq_inscripcion'
 --------------
 INSERT INTO inscripcion (id_estudiante, id_grupo, fecha_inscripcion)
 VALUES (1, 99999, CURRENT_DATE)
 --------------
 
+ERROR 1452 (23000) at line 83: Cannot add or update a child row: a foreign key constraint fails (`gestion_universitaria`.`inscripcion`, CONSTRAINT `fk_inscripcion_grupo` FOREIGN KEY (`id_grupo`) REFERENCES `grupo` (`id_grupo`) ON UPDATE CASCADE)
 --------------
 CALL sp_registrar_calificacion('A26000008', @grupo, 9.0)
 --------------
 
+ERROR 1644 (45000) at line 87: RN-05: no existe inscripción para ese estudiante y grupo.
 --------------
 CALL sp_registrar_calificacion('A25000001', @grupo, 11)
 --------------
 
+ERROR 4025 (23000) at line 90: CONSTRAINT `ck_inscripcion_calif` failed for `gestion_universitaria`.`inscripcion`
 --------------
 CALL sp_inscribir('A25000009', @grupo)
 --------------
 
+ERROR 1644 (45000) at line 93: RN-08: el grupo alcanzó su cupo máximo.
 --------------
 CALL sp_inscribir('A25000006', @grupo)
 --------------
 
+ERROR 1644 (45000) at line 96: RN-06: el estudiante no está ACTIVO.
 --------------
 INSERT INTO estudiante (matricula, nombre, apellido_paterno, curp, fecha_nacimiento, correo, fecha_ingreso, id_carrera)
-VALUES ('A27000999', 'Prueba', 'Liquidada', 'PRLX080101HERROR 1644 (45000) at line 99: RN-01: la carrera indicada no está vigente.
-ERROR 1062 (23000) at line 104: Duplicate entry '6-3-A' for key 'uq_grupo_oferta'
-ERROR 1644 (45000) at line 108: RN-09: ya inscrito en otro grupo de esa asignatura en el periodo.
-ERROR 4025 (23000) at line 111: CONSTRAINT `ck_periodo_fechas` failed for `gestion_universitaria`.`periodo`
-ERROR 1451 (23000) at line 115: Cannot delete or update a parent row: a foreign key constraint fails (`gestion_universitaria`.`inscripcion`, CONSTRAINT `fk_inscripcion_estudiante` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiante` (`id_estudiante`) ON UPDATE CASCADE)
-ERROR 1451 (23000) at line 118: Cannot delete or update a parent row: a foreign key constraint fails (`gestion_universitaria`.`grupo`, CONSTRAINT `fk_grupo_profesor` FOREIGN KEY (`id_profesor`) REFERENCES `profesor` (`id_profesor`) ON UPDATE CASCADE)
-ERROR 1644 (45000) at line 138: RN-07: el grupo no está ABIERTO para inscripción.
-YNXXX01', '2008-01-01',
+VALUES ('A27000999', 'Prueba', 'Liquidada', 'PRLX080101HYNXXX01', '2008-01-01',
         'a27000999@alumnos.uni.edu.mx', '2027-01-11', (SELECT id_carrera FROM carrera WHERE clave = 'LIN'))
 --------------
 
+ERROR 1644 (45000) at line 99: RN-01: la carrera indicada no está vigente.
 --------------
 INSERT INTO grupo (clave_grupo, id_asignatura, id_periodo, id_profesor)
 VALUES ('A', @bdd, @periodo, @rojas)
 --------------
 
+ERROR 1062 (23000) at line 104: Duplicate entry '6-3-A' for key 'uq_grupo_oferta'
 --------------
 CALL sp_inscribir('A25000001', @grupo_b)
 --------------
 
+ERROR 1644 (45000) at line 108: RN-09: ya inscrito en otro grupo de esa asignatura en el periodo.
 --------------
 INSERT INTO periodo (clave, descripcion, fecha_inicio, fecha_fin)
 VALUES ('2027-2', 'Periodo inválido', '2027-12-01', '2027-08-01')
 --------------
 
+ERROR 4025 (23000) at line 111: CONSTRAINT `ck_periodo_fechas` failed for `gestion_universitaria`.`periodo`
 --------------
 DELETE FROM estudiante WHERE matricula = 'A25000001'
 --------------
 
+ERROR 1451 (23000) at line 115: Cannot delete or update a parent row: a foreign key constraint fails (`gestion_universitaria`.`inscripcion`, CONSTRAINT `fk_inscripcion_estudiante` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiante` (`id_estudiante`) ON UPDATE CASCADE)
 --------------
 DELETE FROM profesor WHERE num_empleado = 'D01005'
 --------------
 
+ERROR 1451 (23000) at line 118: Cannot delete or update a parent row: a foreign key constraint fails (`gestion_universitaria`.`grupo`, CONSTRAINT `fk_grupo_profesor` FOREIGN KEY (`id_profesor`) REFERENCES `profesor` (`id_profesor`) ON UPDATE CASCADE)
 --------------
 INSERT INTO carrera (clave, nombre, duracion_semestres, creditos_totales, fecha_creacion)
 VALUES ('TMP', 'Carrera temporal', 8, 200, CURRENT_DATE)
@@ -357,4 +356,5 @@ Rows matched: 1  Changed: 1  Warnings: 0
 CALL sp_inscribir('A26000008', 9000)
 --------------
 
+ERROR 1644 (45000) at line 138: RN-07: el grupo no está ABIERTO para inscripción.
 Bye
