@@ -1,146 +1,100 @@
 # 8. Índices y optimización
 
+> **En palabras simples:** un **índice** funciona como el índice alfabético de un libro. Sin él, para encontrar un tema hay que hojear el libro completo; con él, se va directo a la página. En una base de datos, un índice permite encontrar filas sin revisar la tabla entera. A cambio, ocupa espacio y hace un poco más lento guardar datos, así que solo se crean los necesarios.
+
 ## 8.1 Inventario de índices
 
-InnoDB crea un índice automáticamente para cada **PK**, cada **UNIQUE** y cada **FK** que no tenga ya un índice que empiece por su columna. Por eso, cuando un índice compuesto empieza con la columna de la FK, ese índice **también sirve a la FK** y no se crea uno duplicado.
+MySQL crea algunos índices automáticamente (para cada PK, UNIQUE y FK). Los marcados en **negritas** los creamos nosotros para acelerar consultas concretas. Cuando un índice empieza por la misma columna que una FK, MySQL lo reutiliza para la FK y no crea otro.
 
-| Tabla | Índice | Columnas | Tipo | Origen / propósito |
+| Tabla | Índice | Columnas | Tipo | Para qué sirve |
 |---|---|---|---|---|
-| carrera | PRIMARY | id_carrera | PK | Identidad |
-| carrera | uq_carrera_clave | clave | UNIQUE | RN-14 + búsqueda por clave (consultas 1 y 2) |
-| carrera | uq_carrera_nombre | nombre | UNIQUE | Evitar duplicados |
-| asignatura | uq_asignatura_clave | clave | UNIQUE | Búsqueda por clave (consulta 3) |
-| periodo | uq_periodo_clave | clave | UNIQUE | Búsqueda por clave de periodo (consultas 4, 5, 6 y 9) |
-| profesor | uq_profesor_empleado / rfc / correo | — | UNIQUE | RN-14; búsqueda por número de empleado (consulta 4) |
-| **profesor** | **idx_profesor_apellidos** | apellido_paterno, apellido_materno, nombre | Secundario | Búsquedas y listados alfabéticos de docentes |
-| estudiante | uq_estudiante_matricula / curp / correo | — | UNIQUE | RN-14; búsqueda por matrícula (procedimientos) |
-| **estudiante** | **idx_estudiante_carrera_nombre** | id_carrera, apellido_paterno, apellido_materno, nombre | Secundario | **Consulta 1**: filtro por carrera y ORDER BY apellidos. También sirve a la FK `fk_estudiante_carrera`. |
-| plan_estudio | PRIMARY | id_carrera, id_asignatura | PK | Consulta 2 (carrera → asignaturas) |
-| plan_estudio | fk_plan_asignatura | id_asignatura | FK | Búsqueda inversa (asignatura → carreras) |
-| grupo | uq_grupo_oferta | id_asignatura, id_periodo, clave_grupo | UNIQUE | RN-03; consulta 3; sirve a `fk_grupo_asignatura` |
-| **grupo** | **idx_grupo_profesor_periodo** | id_profesor, id_periodo | Secundario | **Consultas 4 y 9** (carga docente). Sirve a `fk_grupo_profesor`. |
-| **grupo** | **idx_grupo_periodo_asignatura** | id_periodo, id_asignatura | Secundario | **Consultas 5, 6 y 10** (oferta de un periodo). Sirve a `fk_grupo_periodo`. |
-| inscripcion | uq_inscripcion | id_estudiante, id_grupo | UNIQUE | RN-04; consultas 6 y 7 (inscripciones de un estudiante); sirve a `fk_inscripcion_estudiante` |
-| **inscripcion** | **idx_inscripcion_grupo_calif** | id_grupo, estatus, calificacion_final | Secundario **cubriente** | **Consultas 3, 5, 8 y 10** y conteo de cupo del trigger. Sirve a `fk_inscripcion_grupo`. |
+| carrera | PRIMARY | id_carrera | PK | Identificar cada carrera |
+| carrera | uq_carrera_clave | clave | UNIQUE | Que no se repita; buscar por clave (consultas 1 y 2) |
+| carrera | uq_carrera_nombre | nombre | UNIQUE | Que no se repita el nombre |
+| asignatura | uq_asignatura_clave | clave | UNIQUE | Buscar materia por clave (consulta 3) |
+| periodo | uq_periodo_clave | clave | UNIQUE | Buscar semestre por clave (consultas 4, 5, 6 y 9) |
+| profesor | uq_profesor_empleado / rfc / correo | — | UNIQUE | Que no se repitan; buscar por número de empleado |
+| **profesor** | **idx_profesor_apellidos** | apellidos, nombre | Propio | Listados de profesores en orden alfabético |
+| estudiante | uq_estudiante_matricula / curp / correo | — | UNIQUE | Que no se repitan; buscar por matrícula |
+| **estudiante** | **idx_estudiante_carrera_nombre** | id_carrera, apellidos, nombre | Propio | **Consulta 1**: alumnos de una carrera ya ordenados por apellido |
+| plan_estudio | PRIMARY | id_carrera, id_asignatura | PK | Materias de una carrera (consulta 2) |
+| plan_estudio | fk_plan_asignatura | id_asignatura | FK | Carreras que llevan una materia |
+| grupo | uq_grupo_oferta | id_asignatura, id_periodo, clave_grupo | UNIQUE | Evitar grupos repetidos (RN-03); consulta 3 |
+| **grupo** | **idx_grupo_profesor_periodo** | id_profesor, id_periodo | Propio | **Consultas 4 y 9**: grupos de un profesor en un semestre |
+| **grupo** | **idx_grupo_periodo_asignatura** | id_periodo, id_asignatura | Propio | **Consultas 5, 6 y 10**: grupos de un semestre |
+| inscripcion | uq_inscripcion | id_estudiante, id_grupo | UNIQUE | Evitar inscripción doble (RN-04); consultas 6 y 7 |
+| **inscripcion** | **idx_inscripcion_grupo_calif** | id_grupo, estatus, calificacion_final | Propio (cubriente) | **Consultas 3, 5, 8 y 10** y conteo del cupo |
 
-### Criterios de diseño
-
-1. **Columnas de igualdad primero, luego rango u orden.** En `(id_carrera, apellido_paterno, …)` el `WHERE id_carrera = ?` usa la primera columna, y el `ORDER BY apellidos` aprovecha el orden de las siguientes. Así no hace falta ordenar (*filesort*).
-2. **Prefijo izquierdo.** `idx_grupo_profesor_periodo (id_profesor, id_periodo)` sirve para "grupos de un profesor" y para "grupos de un profesor en un periodo", pero **no** para "grupos de un periodo". Por eso existe además `idx_grupo_periodo_asignatura`.
-3. **Índice cubriente.** `idx_inscripcion_grupo_calif` contiene todas las columnas de `inscripcion` que usan los reportes. En InnoDB cada índice secundario incluye la PK, así que la consulta se responde **sólo con el índice** (`Using index`), sin leer la fila.
-4. **No indexar de más.** Cada índice hace más lentos los `INSERT`/`UPDATE` y ocupa espacio. No se indexaron columnas de baja selectividad por sí solas (por ejemplo `estatus`) ni columnas que no aparecen en `WHERE`, `JOIN` u `ORDER BY`.
+**Cómo se decidieron:**
+1. **Primero la columna que se filtra, luego la que se ordena.** Para "alumnos de la carrera X ordenados por apellido", el índice empieza por carrera y sigue con apellidos: los alumnos salen ya ordenados.
+2. **El orden de las columnas importa.** Un índice (profesor, semestre) sirve para buscar por profesor, pero no para buscar solo por semestre, igual que una guía telefónica ordenada por apellido no ayuda a buscar por nombre de pila. Por eso hay otro índice que empieza por semestre.
+3. **Índice cubriente:** contiene todos los datos que necesita el reporte, así que se responde leyendo solo el índice, sin abrir la tabla.
+4. **No crear índices de más:** no se indexan columnas con pocos valores distintos (como `estatus`) ni las que nunca se usan para buscar u ordenar.
 
 ## 8.2 Cómo leer EXPLAIN
 
-| Columna | Qué indica | Valores, de mejor a peor |
-|---|---|---|
-| `type` | Método de acceso a la tabla | `const` → `eq_ref` → `ref` → `range` → `index` → **`ALL`** (recorrido completo) |
-| `key` | Índice elegido | `NULL` = no usó índice |
-| `key_len` | Bytes del índice que se usan | Más bytes = más columnas del índice compuesto aprovechadas |
-| `ref` | Con qué se compara el índice | `const` = literal; `tabla.col` = JOIN |
-| `rows` | Filas que el optimizador **estima** examinar | Menos es mejor |
-| `Extra` | Operaciones adicionales | ✔ `Using index` (cubriente) · ⚠ `Using filesort`, `Using temporary` (ordenar o agrupar en memoria o disco) |
+> **En palabras simples:** `EXPLAIN` le pregunta a MySQL **cómo piensa buscar** los datos antes de hacerlo. Sirve para saber si usará un índice (rápido) o revisará toda la tabla (lento).
+
+| Columna | Qué dice |
+|---|---|
+| `type` | Cómo busca, de mejor a peor: `const` (una fila exacta) → `eq_ref` → `ref` → `range` → `index` → **`ALL`** (revisa toda la tabla) |
+| `key` | Qué índice usa (`NULL` = ninguno) |
+| `key_len` | Cuánto del índice aprovecha |
+| `rows` | Cuántas filas calcula que tendrá que revisar (menos es mejor) |
+| `Extra` | ✔ `Using index` = respondió solo con el índice · ⚠ `Using filesort` / `Using temporary` = tuvo que ordenar o agrupar aparte (más lento) |
 
 ## 8.3 Evidencia EXPLAIN: antes y después
 
-Método: el plan **ANTES** se obtiene con `IGNORE INDEX (...)`, que simula que el índice no existe sin tener que borrarlo (InnoDB no permite borrar un índice que una FK necesita). El plan **DESPUÉS** es el normal. Base de datos: 60 estudiantes, 75 grupos, 597 inscripciones. *Entorno de evidencia: MariaDB 13 (el formato de EXPLAIN es el mismo que en MySQL 8).*
+Para ver el "antes", se le pidió a MySQL que ignorara el índice (`IGNORE INDEX`); el "después" es el funcionamiento normal. Datos de prueba: 60 estudiantes, 75 grupos y 597 inscripciones. *Ejecutado en MariaDB 13, que muestra EXPLAIN igual que MySQL 8.*
 
 ### Caso 1 · Consulta 1: estudiantes de una carrera ordenados por apellido
-**ANTES** (sin `idx_estudiante_carrera_nombre`)
 ```
-| table | type  | key              | key_len | ref   | rows | Extra                       |
-| c     | const | uq_carrera_clave | 42      | const | 1    | Using index                 |
-| e     | ALL   | NULL             | NULL    | NULL  | 60   | Using where; Using filesort |
+ANTES  | e | ALL | NULL                          | NULL | NULL  | 60 | Using where; Using filesort |
+DESPUÉS| e | ref | idx_estudiante_carrera_nombre | 4    | const | 18 | Using where                 |
 ```
-**DESPUÉS**
-```
-| table | type  | key                           | key_len | ref   | rows | Extra       |
-| c     | const | uq_carrera_clave              | 42      | const | 1    | Using index |
-| e     | ref   | idx_estudiante_carrera_nombre | 4       | const | 18   | Using where |
-```
-**Interpretación:** pasa de recorrer **toda** la tabla (`ALL`, 60 filas) y ordenar después (`filesort`) a leer sólo las **18** filas de la carrera, que **ya salen ordenadas** por apellido. El `filesort` desaparece.
+**Antes** revisaba a los 60 alumnos y luego los ordenaba. **Después** va directo a los 18 de esa carrera, que ya salen ordenados.
 
-### Caso 2 · Consulta 4: grupos de un profesor en un periodo
-**ANTES** (sin `idx_grupo_profesor_periodo`)
+### Caso 2 · Consulta 4: grupos de un profesor en un semestre
 ```
-| table | type   | key                  | key_len | ref             | rows | Extra       |
-| pr    | const  | uq_profesor_empleado | 42      | const           | 1    | Using index |
-| p     | const  | uq_periodo_clave     | 24      | const           | 1    | Using index |
-| g     | ALL    | NULL                 | NULL    | NULL            | 75   | Using where |
-| a     | eq_ref | PRIMARY              | 4       | g.id_asignatura | 1    |             |
+ANTES  | g | ALL | NULL                       | NULL | NULL        | 75 | Using where |
+DESPUÉS| g | ref | idx_grupo_profesor_periodo | 8    | const,const | 3  |             |
 ```
-**DESPUÉS**
-```
-| table | type   | key                        | key_len | ref             | rows | Extra       |
-| pr    | const  | uq_profesor_empleado       | 42      | const           | 1    | Using index |
-| p     | const  | uq_periodo_clave           | 24      | const           | 1    | Using index |
-| g     | ref    | idx_grupo_profesor_periodo | 8       | const,const     | 3    |             |
-| a     | eq_ref | PRIMARY                    | 4       | g.id_asignatura | 1    |             |
-```
-**Interpretación:** `key_len = 8` (4 + 4 bytes) indica que se usan **las dos columnas** del índice compuesto. Se examinan **3** grupos en lugar de 75 (−96 %). Las búsquedas por número de empleado y por clave de periodo son `const` gracias a los índices UNIQUE.
+**Antes** revisaba los 75 grupos; **después**, solo los 3 de ese profesor (96 % menos trabajo). `key_len = 8` indica que usa las dos columnas del índice (profesor y semestre).
 
-### Caso 3 · Consulta 10: reporte de aprobación (índice cubriente)
-**ANTES** (sin `idx_inscripcion_grupo_calif`)
+### Caso 3 · Consulta 10: reporte de aprobación
 ```
-| table | type   | key     | ref        | rows | Extra                                        |
-| i     | ALL    | NULL    | NULL       | 597  | Using where; Using temporary; Using filesort |
-| g     | eq_ref | PRIMARY | i.id_grupo | 1    | Using where                                  |
+ANTES  | i | ALL   | NULL                        | NULL       | 597 | Using where; Using temporary; Using filesort |
+       | g | eq_ref| PRIMARY                     | i.id_grupo | 1   | Using where                                  |
+DESPUÉS| g | index | PRIMARY                     | NULL       | 75  | Using where                                  |
+       | i | ref   | idx_inscripcion_grupo_calif | g.id_grupo | 7   | Using where; Using index                     |
 ```
-**DESPUÉS**
-```
-| table | type  | key                         | ref        | rows | Extra                    |
-| g     | index | PRIMARY                     | NULL       | 75   | Using where              |
-| i     | ref   | idx_inscripcion_grupo_calif | g.id_grupo | 7    | Using where; Using index |
-```
-**Interpretación:** sin el índice se recorren las **597** inscripciones y se agrupan en una **tabla temporal** con ordenamiento. Con el índice, el optimizador **invierte el orden del JOIN**: recorre los grupos ya ordenados por PK (no hace falta `temporary` ni `filesort` para el `GROUP BY`) y por cada grupo lee unas 7 entradas del índice. `Using index` confirma que **no lee la tabla `inscripcion`**: estatus y calificación están en el propio índice.
+**Antes** revisaba las 597 inscripciones y tenía que agruparlas y ordenarlas aparte. **Después** recorre los grupos y, para cada uno, lee unas 7 entradas del índice, que ya contiene el estado y la calificación (`Using index`), sin abrir la tabla.
 
-### Caso 4 · Oferta de grupos de un periodo
-**ANTES** (sin `idx_grupo_periodo_asignatura`)
+### Caso 4 · Grupos que se ofrecen en un semestre
 ```
-| table | type  | key                 | ref                    | rows | Extra       |
-| a     | index | uq_asignatura_clave | NULL                   | 24   | Using index |
-| g     | ref   | uq_grupo_oferta     | a.id_asignatura,const  | 1    | Using index |
+ANTES  | a | index  | uq_asignatura_clave          | NULL            | 24 | Using index |
+       | g | ref    | uq_grupo_oferta              | a.id_asignatura | 1  | Using index |
+DESPUÉS| g | ref    | idx_grupo_periodo_asignatura | const           | 25 | Using index |
+       | a | eq_ref | PRIMARY                      | g.id_asignatura | 1  |             |
 ```
-**DESPUÉS**
-```
-| table | type   | key                          | ref             | rows | Extra       |
-| g     | ref    | idx_grupo_periodo_asignatura | const           | 25   | Using index |
-| a     | eq_ref | PRIMARY                      | g.id_asignatura | 1    |             |
-```
-**Interpretación:** sin el índice, el optimizador recorre **todo el catálogo** de asignaturas y busca en cada una si hay grupo en el periodo (24 búsquedas). Con el índice va directo a los grupos del periodo (`ref const`) y obtiene cada asignatura por PK (`eq_ref`). La ventaja crece con el número de periodos: el plan "antes" aumenta con el historial, el "después" no.
+**Antes** recorría todas las materias preguntando "¿tienes grupo en este semestre?". **Después** va directo a los grupos del semestre. La diferencia crece con los años: mientras más historial haya, más lento sería el "antes".
 
-> **Observación (caso 4-C del script):** en la consulta 5 completa (`GROUP BY id_grupo`), con sólo 75 grupos, el optimizador **decide no usar** el índice del periodo y recorre la PK, porque así ya obtiene las filas ordenadas para el `GROUP BY`. MySQL tiene un optimizador **basado en costos**: el mismo índice se usa o no según el volumen y la distribución de los datos. Con miles de grupos (muchos periodos de historial) el costo del recorrido completo crece y el plan cambia al índice.
+> **Caso 4-C:** en la consulta 5, con solo 75 grupos, MySQL decide no usar este índice porque le sale más barato recorrer todo. MySQL elige el camino que calcula más rápido según la cantidad de datos; con miles de grupos sí usaría el índice.
 
 ### Caso 5 · Búsqueda por matrícula
-```
-| table      | type  | key                     | key_len | ref   | rows |
-| estudiante | const | uq_estudiante_matricula | 36      | const | 1    |
-```
-`const`: como mucho una fila. La restricción `UNIQUE` garantiza la integridad **y** además acelera las búsquedas.
+`type = const`: encuentra al alumno al instante con `uq_estudiante_matricula`. La misma restricción que impide matrículas repetidas también acelera la búsqueda.
 
-### Caso 6 · Consulta 6 (anti-join con LEFT JOIN … IS NULL)
-```
-| table | type   | key                     | ref             | rows | Extra                                |
-| p     | const  | uq_periodo_clave        | const           | 1    | Using index                          |
-| e     | index  | uq_estudiante_matricula | NULL            | 60   | Using index                          |
-| i     | ref    | uq_inscripcion          | e.id_estudiante | 10   | Using where; Using index; Not exists |
-| g     | eq_ref | PRIMARY                 | i.id_grupo      | 1    | Using where                          |
-```
-`Not exists` indica que el motor reconoce el **anti-join**: deja de buscar inscripciones de un estudiante en cuanto encuentra una del periodo. `uq_inscripcion` (que empieza por `id_estudiante`) se usa como índice de búsqueda.
+### Caso 6 · Consulta 6: alumnos sin inscripción
+`Not exists` indica que, en cuanto MySQL encuentra una inscripción del alumno en el semestre, deja de buscar, porque ya sabe que ese alumno no va en el resultado.
 
-## 8.4 Recomendaciones de optimización aplicadas y propuestas
+## 8.4 Recomendaciones
 
-**Aplicadas en las consultas (`03_consultas.sql`):**
-1. **Filtrar por columnas indexadas sin funciones.** Se compara `p.clave = '2026-2'` y no `YEAR(p.fecha_inicio) = 2026`, porque una función sobre la columna impide usar el índice.
-2. **Condiciones del LEFT JOIN dentro del `ON`** (consultas 5 y 6). Si se ponen en el `WHERE`, el LEFT JOIN se convierte en INNER JOIN y se pierden los grupos con 0 inscritos.
-3. **`WHERE` antes que `HAVING`** (consulta 9). El periodo se filtra en `WHERE`, que reduce las filas **antes** de agrupar; `HAVING` sólo evalúa el agregado `COUNT(*) > 2`.
-4. **Sólo las columnas necesarias** (no `SELECT *` en los reportes). Así los índices cubrientes pueden funcionar.
-5. **`COUNT(columna)` frente a `COUNT(*)`.** `COUNT(i.id_inscripcion)` en el LEFT JOIN cuenta 0 para los grupos vacíos.
-6. **Datos derivados calculados y no almacenados** (aprobados, inscritos, promedio). No hay que mantenerlos sincronizados y el índice cubriente hace barato calcularlos.
+**Ya aplicadas en las consultas (`03_consultas.sql`):**
+1. **No aplicar funciones a la columna que se busca.** Se escribe `p.clave = '2026-2'` y no `YEAR(p.fecha_inicio) = 2026`, porque la función impide usar el índice.
+2. **En un LEFT JOIN, los filtros van en el `ON`** (consultas 5 y 6). Si se ponen en el `WHERE`, se pierden los grupos con 0 inscritos.
+3. **Filtrar con `WHERE` antes de agrupar** y dejar `HAVING` solo para condiciones sobre totales (consulta 9).
+4. **Pedir solo las columnas necesarias**, sin `SELECT *`.
+5. **Contar con `COUNT(i.id_inscripcion)`** para que los grupos vacíos den 0.
+6. **Calcular** aprobados, inscritos y promedios en vez de guardarlos.
 
-**Propuestas para mayor volumen:**
-1. Usar `EXPLAIN ANALYZE` (MySQL 8.0.18+) para comparar tiempos **reales** además de los estimados.
-2. **Particionar `inscripcion`** por rango de periodo si el historial crece a millones de filas. Los reportes de un periodo leerían una sola partición.
-3. **Tablas resumen** (vistas materializadas por evento o trigger) para el reporte de aprobación de periodos **cerrados**, que ya no cambian.
-4. Revisar índices sin uso con `sys.schema_unused_indexes` y eliminar los que sólo cuestan en escritura.
-5. Ejecutar `ANALYZE TABLE` después de cargas masivas, para que las estadísticas del optimizador estén al día.
+**Si los datos crecen mucho:** medir tiempos reales con `EXPLAIN ANALYZE`; dividir la tabla `inscripcion` por semestre (particionar); guardar ya calculados los reportes de semestres cerrados; borrar los índices que nunca se usan; y ejecutar `ANALYZE TABLE` después de cargas grandes para que MySQL tenga estadísticas actualizadas.

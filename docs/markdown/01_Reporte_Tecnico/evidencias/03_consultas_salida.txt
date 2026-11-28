@@ -1,4 +1,3 @@
-/data/data/com.termux/files/usr/bin/mysql: Deprecated program name. It will be removed in a future release, use '/data/data/com.termux/files/usr/bin/mariadb' instead
 --------------
 SET @carrera    = 'ISC'
 --------------
@@ -30,523 +29,247 @@ SET @profesor   = 'D01002'
 Query OK, 0 rows affected (0.000 sec)
 
 --------------
-SELECT c.clave                     AS carrera,
+SELECT c.clave AS carrera,
        e.matricula,
        CONCAT_WS(' ', e.apellido_paterno, e.apellido_materno, e.nombre) AS estudiante,
        e.estatus
   FROM estudiante e
-  JOIN carrera    c ON c.id_carrera = e.id_carrera
- ORDER BY c.clave, e.apellido_paterno, e.apellido_materno, e.nombre
---------------
-
-+---------+-----------+------------------------------+---------------+
-| carrera | matricula | estudiante                   | estatus       |
-+---------+-----------+------------------------------+---------------+
-| IIN     | A26000021 | Álvarez Aguilar Eduardo      | ACTIVO        |
-| IIN     | A26000026 | Álvarez González Ana         | ACTIVO        |
-| IIN     | A25000023 | Díaz Canché Pablo            | BAJA_TEMPORAL |
-| IIN     | A25000024 | Guzmán Navarro Paola         | ACTIVO        |
-| IIN     | A26000029 | López Martínez Emilio        | ACTIVO        |
-| IIN     | A25000031 | Ortiz Navarro Patricia       | ACTIVO        |
-| IIN     | A26000022 | Ramírez Aguilar Alejandro    | ACTIVO        |
-| IIN     | A25000019 | Reyes Ortiz Ximena           | ACTIVO        |
-| IIN     | A25000027 | Salazar Gómez Laura          | ACTIVO        |
-| IIN     | A25000020 | Torres Cruz Ximena           | ACTIVO        |
-| IIN     | A26000025 | Torres Vargas Regina         | ACTIVO        |
-| IIN     | A26000030 | Vargas Fernández Teresa      | ACTIVO        |
-| IIN     | A25000028 | Vargas Ramírez Valeria       | ACTIVO        |
-| IIN     | A25000032 | Vázquez Moreno Regina        | ACTIVO        |
-| ISC     | A26000007 | Canché Martínez Iván         | ACTIVO        |
-| ISC     | A25000013 | Cruz Vargas Paola            | ACTIVO        |
-| ISC     | A26000016 | Fernández Cruz Andrea        | ACTIVO        |
-| ISC     | A25000002 | Flores Gómez Miguel          | ACTIVO        |
-| ISC     | A26000008 | García Gutiérrez Raúl        | ACTIVO        |
-| ISC     | A26000004 | García Ortiz Juan            | ACTIVO        |
-| ISC     | A25000010 | Gómez Fernández Miguel       | ACTIVO        |
-| ISC     | A26000003 | Mendoza Guzmán Sofía         | ACTIVO        |
-| ISC     | A26000015 | Morales Flores Rosa          | ACTIVO        |
-| ISC     | A25000018 | Pérez Vargas Laura           | ACTIVO        |
-| ISC     | A26000011 | Ramírez Navarro Andrea       | ACTIVO        |
-| ISC     | A25000005 | Ramírez Rodríguez Elena      | ACTIVO        |
-| ISC     | A25000017 | Rodríguez González Daniel    | ACTIVO        |
-| ISC     | A26000012 | Romero Moreno Miguel         | ACTIVO        |
-| ISC     | A25000014 | Ruiz Rojas Emilio            | ACTIVO        |
-| ISC     | A25000001 | Salazar Romero Carlos        | ACTIVO        |
-| ISC     | A25000009 | Sánchez Martínez Patricia    | ACTIVO        |
-| ISC     | A25000006 | Torres González Juan         | BAJA_TEMPORAL |
-| LAE     | A26000044 | Castro Aguilar Daniela       | ACTIVO        |
-| LAE     | A26000040 | Flores Herrera Diego         | ACTIVO        |
-| LAE     | A25000045 | Gómez Vargas Eduardo         | ACTIVO        |
-| LAE     | A25000042 | González Díaz Sofía          | ACTIVO        |
-| LAE     | A26000039 | Gutiérrez Jiménez Miguel     | ACTIVO        |
-| LAE     | A26000036 | Herrera Canché Rosa          | ACTIVO        |
-| LAE     | A25000034 | Herrera Díaz Camila          | ACTIVO        |
-| LAE     | A26000035 | Herrera Ortiz Carlos         | ACTIVO        |
-| LAE     | A25000046 | Jiménez Ruiz Lucía           | ACTIVO        |
-| LAE     | A25000041 | Martínez Vázquez Sofía       | ACTIVO        |
-| LAE     | A25000033 | Ortiz Canché Laura           | ACTIVO        |
-| LAE     | A26000043 | Ortiz Reyes Diego            | ACTIVO        |
-| LAE     | A25000038 | Pech Gómez Fernanda          | ACTIVO        |
-| LAE     | A25000037 | Pech Guzmán Carlos           | ACTIVO        |
-| LCP     | A26000050 | Aguilar Fernández Teresa     | ACTIVO        |
-| LCP     | A26000058 | Álvarez Pérez Laura          | ACTIVO        |
-| LCP     | A25000055 | Álvarez Rodríguez Sergio     | ACTIVO        |
-| LCP     | A25000048 | Castillo Hernández Gabriela  | ACTIVO        |
-| LCP     | A25000052 | Castro Gutiérrez Elena       | ACTIVO        |
-| LCP     | A26000049 | Medina Gutiérrez Raúl        | ACTIVO        |
-| LCP     | A26000053 | Ortiz García Héctor          | ACTIVO        |
-| LCP     | A25000060 | Pech Aguilar Daniela         | ACTIVO        |
-| LCP     | A25000047 | Pech Castro Juan             | ACTIVO        |
-| LCP     | A25000051 | Ruiz Flores Ricardo          | ACTIVO        |
-| LCP     | A25000056 | Salazar Chávez Patricia      | ACTIVO        |
-| LCP     | A26000054 | Sánchez Vázquez Patricia     | ACTIVO        |
-| LCP     | A26000057 | Torres Fernández Laura       | ACTIVO        |
-| LCP     | A25000059 | Torres Guzmán Teresa         | ACTIVO        |
-+---------+-----------+------------------------------+---------------+
-60 rows in set (0.001 sec)
-
---------------
-SELECT e.matricula,
-       CONCAT_WS(' ', e.apellido_paterno, e.apellido_materno, e.nombre) AS estudiante,
-       e.fecha_ingreso,
-       e.estatus
-  FROM estudiante e
-  JOIN carrera    c ON c.id_carrera = e.id_carrera
+  JOIN carrera c ON c.id_carrera = e.id_carrera
  WHERE c.clave = @carrera
  ORDER BY e.apellido_paterno, e.apellido_materno, e.nombre
 --------------
 
-+-----------+-----------------------------+---------------+---------------+
-| matricula | estudiante                  | fecha_ingreso | estatus       |
-+-----------+-----------------------------+---------------+---------------+
-| A26000007 | Canché Martínez Iván        | 2026-01-12    | ACTIVO        |
-| A25000013 | Cruz Vargas Paola           | 2025-01-13    | ACTIVO        |
-| A26000016 | Fernández Cruz Andrea       | 2026-08-10    | ACTIVO        |
-| A25000002 | Flores Gómez Miguel         | 2025-08-11    | ACTIVO        |
-| A26000008 | García Gutiérrez Raúl       | 2026-08-10    | ACTIVO        |
-| A26000004 | García Ortiz Juan           | 2026-08-10    | ACTIVO        |
-| A25000010 | Gómez Fernández Miguel      | 2025-08-11    | ACTIVO        |
-| A26000003 | Mendoza Guzmán Sofía        | 2026-01-12    | ACTIVO        |
-| A26000015 | Morales Flores Rosa         | 2026-01-12    | ACTIVO        |
-| A25000018 | Pérez Vargas Laura          | 2025-08-11    | ACTIVO        |
-| A26000011 | Ramírez Navarro Andrea      | 2026-01-12    | ACTIVO        |
-| A25000005 | Ramírez Rodríguez Elena     | 2025-01-13    | ACTIVO        |
-| A25000017 | Rodríguez González Daniel   | 2025-01-13    | ACTIVO        |
-| A26000012 | Romero Moreno Miguel        | 2026-08-10    | ACTIVO        |
-| A25000014 | Ruiz Rojas Emilio           | 2025-08-11    | ACTIVO        |
-| A25000001 | Salazar Romero Carlos       | 2025-01-13    | ACTIVO        |
-| A25000009 | Sánchez Martínez Patricia   | 2025-01-13    | ACTIVO        |
-| A25000006 | Torres González Juan        | 2025-08-11    | BAJA_TEMPORAL |
-+-----------+-----------------------------+---------------+---------------+
-18 rows in set (0.001 sec)
++---------+-----------+-----------------------------+---------------+
+| carrera | matricula | estudiante                  | estatus       |
++---------+-----------+-----------------------------+---------------+
+| ISC     | A25000002 | Flores Gómez Miguel         | ACTIVO        |
+| ISC     | A26000004 | García Ortiz Juan           | ACTIVO        |
+| ISC     | A26000003 | Mendoza Guzmán Sofía        | ACTIVO        |
+| ISC     | A25000005 | Ramírez Rodríguez Elena     | ACTIVO        |
+| ISC     | A25000001 | Salazar Romero Carlos       | ACTIVO        |
+| ISC     | A25000009 | Sánchez Martínez Patricia   | ACTIVO        |
+| ISC     | A25000006 | Torres González Juan        | BAJA_TEMPORAL |
++---------+-----------+-----------------------------+---------------+
+7 rows in set (0.000 sec)
 
 --------------
 SELECT pe.semestre,
        a.clave,
-       a.nombre                    AS asignatura,
+       a.nombre AS asignatura,
        a.creditos,
-       a.horas_teoria + a.horas_practica AS horas_semana,
        pe.caracter
-  FROM carrera      c
-  JOIN plan_estudio pe ON pe.id_carrera   = c.id_carrera
-  JOIN asignatura   a  ON a.id_asignatura = pe.id_asignatura
+  FROM plan_estudio pe
+  JOIN carrera    c ON c.id_carrera    = pe.id_carrera
+  JOIN asignatura a ON a.id_asignatura = pe.id_asignatura
  WHERE c.clave = @carrera
  ORDER BY pe.semestre, a.clave
 --------------
 
-+----------+--------+-----------------------------------+----------+--------------+-------------+
-| semestre | clave  | asignatura                        | creditos | horas_semana | caracter    |
-+----------+--------+-----------------------------------+----------+--------------+-------------+
-|        1 | COM101 | Comunicación Oral y Escrita       |        4 |            4 | OBLIGATORIA |
-|        1 | MAT101 | Cálculo Diferencial               |        5 |            5 | OBLIGATORIA |
-|        1 | MAT103 | Álgebra Lineal                    |        5 |            5 | OBLIGATORIA |
-|        1 | PRG101 | Fundamentos de Programación       |        5 |            6 | OBLIGATORIA |
-|        2 | ETI101 | Ética Profesional                 |        4 |            4 | OBLIGATORIA |
-|        2 | MAT102 | Cálculo Integral                  |        5 |            5 | OBLIGATORIA |
-|        2 | PRG201 | Programación Orientada a Objetos  |        5 |            6 | OBLIGATORIA |
-|        3 | EDD201 | Estructuras de Datos              |        5 |            6 | OBLIGATORIA |
-|        3 | EST201 | Probabilidad y Estadística        |        5 |            5 | OBLIGATORIA |
-|        4 | BDD301 | Bases de Datos                    |        5 |            6 | OBLIGATORIA |
-|        4 | SOP301 | Sistemas Operativos               |        5 |            5 | OBLIGATORIA |
-|        5 | ADM101 | Fundamentos de Administración     |        4 |            4 | OPTATIVA    |
-|        5 | RED301 | Redes de Computadoras             |        5 |            5 | OBLIGATORIA |
-+----------+--------+-----------------------------------+----------+--------------+-------------+
-13 rows in set (0.001 sec)
++----------+--------+--------------------------------+----------+-------------+
+| semestre | clave  | asignatura                     | creditos | caracter    |
++----------+--------+--------------------------------+----------+-------------+
+|        1 | COM101 | Comunicación Oral y Escrita    |        4 | OBLIGATORIA |
+|        1 | MAT101 | Cálculo Diferencial            |        5 | OBLIGATORIA |
+|        1 | PRG101 | Fundamentos de Programación    |        5 | OBLIGATORIA |
+|        2 | ETI101 | Ética Profesional              |        4 | OBLIGATORIA |
+|        4 | BDD301 | Bases de Datos                 |        5 | OBLIGATORIA |
+|        5 | ADM101 | Fundamentos de Administración  |        4 | OPTATIVA    |
++----------+--------+--------------------------------+----------+-------------+
+6 rows in set (0.000 sec)
 
 --------------
 SELECT e.matricula,
        CONCAT_WS(' ', e.apellido_paterno, e.apellido_materno, e.nombre) AS estudiante,
-       c.clave                     AS carrera,
-       i.fecha_inscripcion,
        i.estatus
-  FROM grupo       g
-  JOIN asignatura  a ON a.id_asignatura = g.id_asignatura
-  JOIN periodo     p ON p.id_periodo    = g.id_periodo
-  JOIN inscripcion i ON i.id_grupo      = g.id_grupo
-  JOIN estudiante  e ON e.id_estudiante = i.id_estudiante
-  JOIN carrera     c ON c.id_carrera    = e.id_carrera
+  FROM inscripcion i
+  JOIN estudiante e ON e.id_estudiante = i.id_estudiante
+  JOIN grupo      g ON g.id_grupo      = i.id_grupo
+  JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+  JOIN periodo    p ON p.id_periodo    = g.id_periodo
  WHERE a.clave = @asignatura
    AND p.clave = @periodo
    AND g.clave_grupo = @grupo
    AND i.estatus <> 'BAJA'
- ORDER BY e.apellido_paterno, e.apellido_materno, e.nombre
+ ORDER BY estudiante
 --------------
 
-+-----------+-----------------------------+---------+-------------------+----------+
-| matricula | estudiante                  | carrera | fecha_inscripcion | estatus  |
-+-----------+-----------------------------+---------+-------------------+----------+
-| A26000050 | Aguilar Fernández Teresa    | LCP     | 2026-08-07        | INSCRITO |
-| A26000021 | Álvarez Aguilar Eduardo     | IIN     | 2026-08-06        | INSCRITO |
-| A26000026 | Álvarez González Ana        | IIN     | 2026-08-06        | INSCRITO |
-| A26000058 | Álvarez Pérez Laura         | LCP     | 2026-08-06        | INSCRITO |
-| A26000044 | Castro Aguilar Daniela      | LAE     | 2026-08-01        | INSCRITO |
-| A26000016 | Fernández Cruz Andrea       | ISC     | 2026-07-29        | INSCRITO |
-| A26000008 | García Gutiérrez Raúl       | ISC     | 2026-07-30        | INSCRITO |
-| A26000004 | García Ortiz Juan           | ISC     | 2026-07-30        | INSCRITO |
-| A26000039 | Gutiérrez Jiménez Miguel    | LAE     | 2026-08-06        | INSCRITO |
-| A26000036 | Herrera Canché Rosa         | LAE     | 2026-07-30        | INSCRITO |
-| A26000053 | Ortiz García Héctor         | LCP     | 2026-08-05        | INSCRITO |
-| A26000022 | Ramírez Aguilar Alejandro   | IIN     | 2026-08-05        | INSCRITO |
-| A25000017 | Rodríguez González Daniel   | ISC     | 2026-08-03        | INSCRITO |
-| A26000012 | Romero Moreno Miguel        | ISC     | 2026-08-06        | INSCRITO |
-| A25000051 | Ruiz Flores Ricardo         | LCP     | 2026-08-07        | INSCRITO |
-| A26000054 | Sánchez Vázquez Patricia    | LCP     | 2026-08-02        | INSCRITO |
-| A25000020 | Torres Cruz Ximena          | IIN     | 2026-07-31        | INSCRITO |
-| A26000030 | Vargas Fernández Teresa     | IIN     | 2026-08-01        | INSCRITO |
-+-----------+-----------------------------+---------+-------------------+----------+
-18 rows in set (0.001 sec)
++-----------+-----------------------------+----------+
+| matricula | estudiante                  | estatus  |
++-----------+-----------------------------+----------+
+| A25000010 | Gómez Fernández Miguel      | INSCRITO |
+| A26000011 | Ramírez Navarro Andrea      | INSCRITO |
+| A25000005 | Ramírez Rodríguez Elena     | INSCRITO |
+| A25000009 | Sánchez Martínez Patricia   | INSCRITO |
++-----------+-----------------------------+----------+
+4 rows in set (0.000 sec)
 
 --------------
 SELECT CONCAT_WS(' ', pr.nombre, pr.apellido_paterno, pr.apellido_materno) AS profesor,
-       p.clave                     AS periodo,
-       a.clave                     AS clave_asignatura,
-       a.nombre                    AS asignatura,
-       g.clave_grupo,
-       g.horario,
-       g.aula,
-       g.estatus
-  FROM profesor   pr
-  JOIN grupo      g ON g.id_profesor   = pr.id_profesor
-  JOIN periodo    p ON p.id_periodo    = g.id_periodo
-  JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+       a.clave,
+       a.nombre AS asignatura,
+       g.clave_grupo AS grupo,
+       g.horario
+  FROM grupo g
+  JOIN profesor   pr ON pr.id_profesor  = g.id_profesor
+  JOIN periodo    p  ON p.id_periodo    = g.id_periodo
+  JOIN asignatura a  ON a.id_asignatura = g.id_asignatura
  WHERE pr.num_empleado = @profesor
    AND p.clave = @periodo
- ORDER BY a.clave, g.clave_grupo
+ ORDER BY a.clave
 --------------
 
-+------------------------+---------+------------------+------------------------------+-------------+----------------------+-------+---------+
-| profesor               | periodo | clave_asignatura | asignatura                   | clave_grupo | horario              | aula  | estatus |
-+------------------------+---------+------------------+------------------------------+-------------+----------------------+-------+---------+
-| Teresa Pérez Sánchez   | 2026-2  | EST201           | Probabilidad y Estadística   | A           | LU-MI 09:00-11:00    | C-106 | ABIERTO |
-| Teresa Pérez Sánchez   | 2026-2  | MAT102           | Cálculo Integral             | A           | MA-JU 11:00-13:00    | E-201 | ABIERTO |
-| Teresa Pérez Sánchez   | 2026-2  | PRG101           | Fundamentos de Programación  | A           | MA-JU-VI 11:00-13:00 | E-207 | ABIERTO |
-+------------------------+---------+------------------+------------------------------+-------------+----------------------+-------+---------+
-3 rows in set (0.001 sec)
++------------------------+--------+------------------------------+-------+----------------------+
+| profesor               | clave  | asignatura                   | grupo | horario              |
++------------------------+--------+------------------------------+-------+----------------------+
+| Teresa Pérez Sánchez   | COM101 | Comunicación Oral y Escrita  | A     | LU-MI 09:00-11:00    |
+| Teresa Pérez Sánchez   | MAT101 | Cálculo Diferencial          | A     | MA-JU 11:00-13:00    |
+| Teresa Pérez Sánchez   | PRG101 | Fundamentos de Programación  | A     | MA-JU-VI 09:00-11:00 |
++------------------------+--------+------------------------------+-------+----------------------+
+3 rows in set (0.000 sec)
 
 --------------
-SELECT a.clave                     AS clave_asignatura,
-       a.nombre                    AS asignatura,
-       g.clave_grupo,
+SELECT a.clave,
+       g.clave_grupo AS grupo,
        g.cupo_maximo,
-       COUNT(i.id_inscripcion)     AS inscritos,
-       g.cupo_maximo - COUNT(i.id_inscripcion) AS lugares_disponibles
-  FROM grupo       g
-  JOIN periodo     p ON p.id_periodo    = g.id_periodo
-  JOIN asignatura  a ON a.id_asignatura = g.id_asignatura
-  LEFT JOIN inscripcion i ON i.id_grupo = g.id_grupo
-                         AND i.estatus <> 'BAJA'
+       COUNT(i.id_inscripcion) AS inscritos
+  FROM grupo g
+  JOIN periodo    p ON p.id_periodo    = g.id_periodo
+  JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+  LEFT JOIN inscripcion i ON i.id_grupo = g.id_grupo AND i.estatus <> 'BAJA'
  WHERE p.clave = @periodo
- GROUP BY g.id_grupo, a.clave, a.nombre, g.clave_grupo, g.cupo_maximo
- ORDER BY inscritos DESC, a.clave
+ GROUP BY g.id_grupo, a.clave, g.clave_grupo, g.cupo_maximo
+ ORDER BY inscritos DESC
 --------------
 
-+------------------+-------------------------------------+-------------+-------------+-----------+---------------------+
-| clave_asignatura | asignatura                          | clave_grupo | cupo_maximo | inscritos | lugares_disponibles |
-+------------------+-------------------------------------+-------------+-------------+-----------+---------------------+
-| COM101           | Comunicación Oral y Escrita         | A           |          35 |        18 |                  17 |
-| MAT101           | Cálculo Diferencial                 | A           |          35 |        14 |                  21 |
-| ADM101           | Fundamentos de Administración       | A           |          35 |        13 |                  22 |
-| EST201           | Probabilidad y Estadística          | A           |          35 |        12 |                  23 |
-| EST201           | Probabilidad y Estadística          | B           |          35 |        11 |                  24 |
-| CON201           | Contabilidad de Costos              | A           |          35 |        10 |                  25 |
-| ETI101           | Ética Profesional                   | A           |          35 |        10 |                  25 |
-| ETI101           | Ética Profesional                   | B           |          35 |        10 |                  25 |
-| MAT102           | Cálculo Integral                    | A           |          35 |        10 |                  25 |
-| PRG101           | Fundamentos de Programación         | A           |          35 |        10 |                  25 |
-| RHU201           | Administración de Recursos Humanos  | A           |          35 |        10 |                  25 |
-| CON101           | Contabilidad General                | A           |          35 |         9 |                  26 |
-| FIN301           | Finanzas Corporativas               | A           |          35 |         9 |                  26 |
-| MAT103           | Álgebra Lineal                      | A           |          35 |         7 |                  28 |
-| AUD301           | Auditoría                           | A           |          35 |         6 |                  29 |
-| BDD301           | Bases de Datos                      | A           |          35 |         6 |                  29 |
-| IND201           | Procesos de Fabricación             | A           |          35 |         6 |                  29 |
-| MKT201           | Mercadotecnia                       | A           |          35 |         6 |                  29 |
-| EDD201           | Estructuras de Datos                | A           |          35 |         5 |                  30 |
-| IND101           | Dibujo Industrial                   | A           |          35 |         5 |                  30 |
-| PRG201           | Programación Orientada a Objetos    | A           |          35 |         5 |                  30 |
-| SOP301           | Sistemas Operativos                 | A           |          35 |         5 |                  30 |
-| FIS301           | Derecho Fiscal                      | A           |          35 |         3 |                  32 |
-| RED301           | Redes de Computadoras               | A           |          35 |         3 |                  32 |
-| IND301           | Investigación de Operaciones        | A           |          35 |         1 |                  34 |
-+------------------+-------------------------------------+-------------+-------------+-----------+---------------------+
-25 rows in set (0.001 sec)
++--------+-------+-------------+-----------+
+| clave  | grupo | cupo_maximo | inscritos |
++--------+-------+-------------+-----------+
+| ETI101 | A     |          35 |         5 |
+| MAT101 | A     |          35 |         4 |
+| COM101 | A     |          35 |         4 |
+| PRG101 | A     |          35 |         4 |
++--------+-------+-------------+-----------+
+4 rows in set (0.000 sec)
 
 --------------
 SELECT e.matricula,
        CONCAT_WS(' ', e.apellido_paterno, e.apellido_materno, e.nombre) AS estudiante,
-       c.clave                     AS carrera,
        e.estatus
   FROM estudiante e
-  JOIN carrera    c  ON c.id_carrera = e.id_carrera
-  JOIN periodo    p  ON p.clave      = @periodo
-  LEFT JOIN (inscripcion i
-             JOIN grupo g ON g.id_grupo = i.id_grupo)
+  JOIN periodo p ON p.clave = @periodo
+  LEFT JOIN (inscripcion i JOIN grupo g ON g.id_grupo = i.id_grupo)
          ON i.id_estudiante = e.id_estudiante
         AND g.id_periodo    = p.id_periodo
  WHERE i.id_inscripcion IS NULL
-   AND e.fecha_ingreso <= p.fecha_fin
- ORDER BY c.clave, e.apellido_paterno
+ ORDER BY estudiante
 --------------
 
-+-----------+-------------------------+---------+---------------+
-| matricula | estudiante              | carrera | estatus       |
-+-----------+-------------------------+---------+---------------+
-| A25000023 | Díaz Canché Pablo       | IIN     | BAJA_TEMPORAL |
-| A26000015 | Morales Flores Rosa     | ISC     | ACTIVO        |
-| A25000006 | Torres González Juan    | ISC     | BAJA_TEMPORAL |
-| A26000040 | Flores Herrera Diego    | LAE     | ACTIVO        |
-| A25000052 | Castro Gutiérrez Elena  | LCP     | ACTIVO        |
-+-----------+-------------------------+---------+---------------+
-5 rows in set (0.002 sec)
++-----------+-----------------------+---------------+
+| matricula | estudiante            | estatus       |
++-----------+-----------------------+---------------+
+| A26000012 | Morales Flores Rosa   | ACTIVO        |
+| A25000006 | Torres González Juan  | BAJA_TEMPORAL |
++-----------+-----------------------+---------------+
+2 rows in set (0.000 sec)
 
 --------------
 SELECT e.matricula,
        CONCAT_WS(' ', e.apellido_paterno, e.apellido_materno, e.nombre) AS estudiante,
-       c.clave                                   AS carrera,
-       COUNT(i.calificacion_final)               AS materias_calificadas,
-       SUM(i.calificacion_final >= 7)            AS aprobadas,
-       SUM(i.calificacion_final <  7)            AS reprobadas,
-       ROUND(AVG(i.calificacion_final), 2)       AS promedio,
-       ROUND(SUM(i.calificacion_final * a.creditos)
-             / SUM(a.creditos), 2)               AS promedio_ponderado
-  FROM estudiante  e
-  JOIN carrera     c ON c.id_carrera    = e.id_carrera
+       COUNT(i.calificacion_final)         AS materias,
+       ROUND(AVG(i.calificacion_final), 2) AS promedio
+  FROM estudiante e
   JOIN inscripcion i ON i.id_estudiante = e.id_estudiante
-  JOIN grupo       g ON g.id_grupo      = i.id_grupo
-  JOIN asignatura  a ON a.id_asignatura = g.id_asignatura
  WHERE i.calificacion_final IS NOT NULL
- GROUP BY e.id_estudiante, e.matricula, estudiante, c.clave
- ORDER BY promedio DESC, e.matricula
+ GROUP BY e.id_estudiante, e.matricula, estudiante
+ ORDER BY promedio DESC
 --------------
 
-+-----------+------------------------------+---------+----------------------+-----------+------------+----------+--------------------+
-| matricula | estudiante                   | carrera | materias_calificadas | aprobadas | reprobadas | promedio | promedio_ponderado |
-+-----------+------------------------------+---------+----------------------+-----------+------------+----------+--------------------+
-| A26000003 | Mendoza Guzmán Sofía         | ISC     |                    4 |         4 |          0 |     9.45 |               9.49 |
-| A25000042 | González Díaz Sofía          | LAE     |                    7 |         7 |          0 |     8.99 |               8.93 |
-| A25000052 | Castro Gutiérrez Elena       | LCP     |                    8 |         8 |          0 |     8.56 |               8.63 |
-| A26000053 | Ortiz García Héctor          | LCP     |                    3 |         3 |          0 |     8.53 |               8.61 |
-| A25000013 | Cruz Vargas Paola            | ISC     |                   12 |        11 |          1 |     8.48 |               8.45 |
-| A26000015 | Morales Flores Rosa          | ISC     |                    4 |         4 |          0 |     8.48 |               8.52 |
-| A25000002 | Flores Gómez Miguel          | ISC     |                    8 |         7 |          1 |     8.46 |               8.46 |
-| A25000028 | Vargas Ramírez Valeria       | IIN     |                    7 |         6 |          1 |     8.44 |               8.42 |
-| A25000010 | Gómez Fernández Miguel       | ISC     |                    8 |         6 |          2 |     8.43 |               8.47 |
-| A26000025 | Torres Vargas Regina         | IIN     |                    4 |         3 |          1 |     8.40 |               8.54 |
-| A25000037 | Pech Guzmán Carlos           | LAE     |                    8 |         8 |          0 |     8.36 |               8.33 |
-| A25000018 | Pérez Vargas Laura           | ISC     |                    8 |         8 |          0 |     8.35 |               8.35 |
-| A25000047 | Pech Castro Juan             | LCP     |                   10 |         9 |          1 |     8.34 |               8.36 |
-| A25000056 | Salazar Chávez Patricia      | LCP     |                    7 |         6 |          1 |     8.31 |               8.32 |
-| A26000035 | Herrera Ortiz Carlos         | LAE     |                    4 |         3 |          1 |     8.28 |               8.26 |
-| A25000005 | Ramírez Rodríguez Elena      | ISC     |                   11 |         9 |          2 |     8.27 |               8.24 |
-| A25000009 | Sánchez Martínez Patricia    | ISC     |                   11 |        10 |          1 |     8.25 |               8.24 |
-| A26000007 | Canché Martínez Iván         | ISC     |                    4 |         4 |          0 |     8.23 |               8.26 |
-| A25000048 | Castillo Hernández Gabriela  | LCP     |                    8 |         8 |          0 |     8.21 |               8.25 |
-| A26000011 | Ramírez Navarro Andrea       | ISC     |                    4 |         3 |          1 |     8.20 |               8.26 |
-| A25000032 | Vázquez Moreno Regina        | IIN     |                    7 |         6 |          1 |     8.19 |               8.23 |
-| A25000027 | Salazar Gómez Laura          | IIN     |                   13 |        10 |          3 |     8.18 |               8.17 |
-| A25000006 | Torres González Juan         | ISC     |                    4 |         4 |          0 |     8.13 |               8.14 |
-| A25000041 | Martínez Vázquez Sofía       | LAE     |                   11 |         9 |          2 |     8.12 |               8.13 |
-| A26000049 | Medina Gutiérrez Raúl        | LCP     |                    5 |         4 |          1 |     8.08 |               8.04 |
-| A25000059 | Torres Guzmán Teresa         | LCP     |                   13 |        10 |          3 |     8.03 |               8.04 |
-| A26000029 | López Martínez Emilio        | IIN     |                    4 |         4 |          0 |     8.03 |               8.06 |
-| A25000014 | Ruiz Rojas Emilio            | ISC     |                    8 |         5 |          3 |     7.95 |               7.92 |
-| A25000019 | Reyes Ortiz Ximena           | IIN     |                   11 |         9 |          2 |     7.94 |               7.91 |
-| A25000023 | Díaz Canché Pablo            | IIN     |                    8 |         6 |          2 |     7.94 |               7.86 |
-| A25000001 | Salazar Romero Carlos        | ISC     |                    9 |         7 |          2 |     7.93 |               7.90 |
-| A25000020 | Torres Cruz Ximena           | IIN     |                    7 |         5 |          2 |     7.90 |               7.98 |
-| A25000024 | Guzmán Navarro Paola         | IIN     |                    9 |         6 |          3 |     7.89 |               7.91 |
-| A25000045 | Gómez Vargas Eduardo         | LAE     |                   11 |         9 |          2 |     7.81 |               7.79 |
-| A25000017 | Rodríguez González Daniel    | ISC     |                    9 |         7 |          2 |     7.80 |               7.83 |
-| A25000031 | Ortiz Navarro Patricia       | IIN     |                   12 |         9 |          3 |     7.78 |               7.84 |
-| A26000043 | Ortiz Reyes Diego            | LAE     |                    4 |         4 |          0 |     7.78 |               7.78 |
-| A25000034 | Herrera Díaz Camila          | LAE     |                    7 |         5 |          2 |     7.73 |               7.67 |
-| A26000039 | Gutiérrez Jiménez Miguel     | LAE     |                    4 |         3 |          1 |     7.70 |               7.77 |
-| A25000055 | Álvarez Rodríguez Sergio     | LCP     |                   11 |         8 |          3 |     7.69 |               7.70 |
-| A25000060 | Pech Aguilar Daniela         | LCP     |                    8 |         6 |          2 |     7.68 |               7.72 |
-| A25000033 | Ortiz Canché Laura           | LAE     |                   11 |         7 |          4 |     7.64 |               7.63 |
-| A26000021 | Álvarez Aguilar Eduardo      | IIN     |                    4 |         3 |          1 |     7.58 |               7.63 |
-| A26000057 | Torres Fernández Laura       | LCP     |                    4 |         3 |          1 |     7.58 |               7.61 |
-| A25000038 | Pech Gómez Fernanda          | LAE     |                    8 |         6 |          2 |     7.38 |               7.35 |
-| A25000051 | Ruiz Flores Ricardo          | LCP     |                   11 |         8 |          3 |     7.35 |               7.33 |
-| A25000046 | Jiménez Ruiz Lucía           | LAE     |                    8 |         4 |          4 |     6.98 |               7.05 |
-+-----------+------------------------------+---------+----------------------+-----------+------------+----------+--------------------+
-47 rows in set (0.004 sec)
++-----------+-----------------------------+----------+----------+
+| matricula | estudiante                  | materias | promedio |
++-----------+-----------------------------+----------+----------+
+| A25000001 | Salazar Romero Carlos       |        3 |     9.00 |
+| A25000010 | Gómez Fernández Miguel      |        1 |     9.00 |
+| A26000004 | García Ortiz Juan           |        2 |     9.00 |
+| A26000007 | Canché Martínez Iván        |        2 |     8.50 |
+| A25000009 | Sánchez Martínez Patricia   |        2 |     8.25 |
+| A25000002 | Flores Gómez Miguel         |        3 |     7.67 |
+| A26000012 | Morales Flores Rosa         |        1 |     7.50 |
+| A25000006 | Torres González Juan        |        1 |     7.50 |
+| A26000008 | García Gutiérrez Raúl       |        2 |     6.75 |
+| A26000003 | Mendoza Guzmán Sofía        |        2 |     6.75 |
+| A25000005 | Ramírez Rodríguez Elena     |        2 |     6.50 |
++-----------+-----------------------------+----------+----------+
+11 rows in set (0.000 sec)
 
 --------------
-WITH inscritos_asignatura AS (
-  SELECT a.clave, a.nombre,
-         COUNT(DISTINCT g.id_grupo)  AS grupos_ofertados,
-         COUNT(i.id_inscripcion)     AS total_inscritos
-    FROM asignatura  a
-    JOIN grupo       g ON g.id_asignatura = a.id_asignatura
-    JOIN inscripcion i ON i.id_grupo      = g.id_grupo
-   WHERE i.estatus <> 'BAJA'
-   GROUP BY a.id_asignatura, a.clave, a.nombre
-)
-SELECT *
-  FROM (SELECT ia.*, RANK() OVER (ORDER BY total_inscritos DESC) AS posicion
-          FROM inscritos_asignatura ia) r
- WHERE posicion <= 5
- ORDER BY posicion, clave
---------------
-
-+--------+--------------------------------+------------------+-----------------+----------+
-| clave  | nombre                         | grupos_ofertados | total_inscritos | posicion |
-+--------+--------------------------------+------------------+-----------------+----------+
-| COM101 | Comunicación Oral y Escrita    |                6 |              70 |        1 |
-| MAT101 | Cálculo Diferencial            |                5 |              67 |        2 |
-| ETI101 | Ética Profesional              |                5 |              56 |        3 |
-| EST201 | Probabilidad y Estadística     |                4 |              47 |        4 |
-| ADM101 | Fundamentos de Administración  |                4 |              43 |        5 |
-+--------+--------------------------------+------------------+-----------------+----------+
-5 rows in set (0.003 sec)
-
---------------
-SELECT a.clave, a.nombre, COUNT(*) AS total_inscritos
-  FROM asignatura  a
+SELECT a.clave,
+       a.nombre AS asignatura,
+       COUNT(*) AS inscritos,
+       RANK() OVER (ORDER BY COUNT(*) DESC) AS posicion
+  FROM asignatura a
   JOIN grupo       g ON g.id_asignatura = a.id_asignatura
   JOIN inscripcion i ON i.id_grupo      = g.id_grupo
  WHERE i.estatus <> 'BAJA'
  GROUP BY a.id_asignatura, a.clave, a.nombre
-HAVING COUNT(*) = (SELECT MAX(t.n)
-                     FROM (SELECT COUNT(*) AS n
-                             FROM inscripcion i2
-                             JOIN grupo g2 ON g2.id_grupo = i2.id_grupo
-                            WHERE i2.estatus <> 'BAJA'
-                            GROUP BY g2.id_asignatura) t)
+ ORDER BY posicion
 --------------
 
-+--------+------------------------------+-----------------+
-| clave  | nombre                       | total_inscritos |
-+--------+------------------------------+-----------------+
-| COM101 | Comunicación Oral y Escrita  |              70 |
-+--------+------------------------------+-----------------+
-1 row in set (0.003 sec)
++--------+--------------------------------+-----------+----------+
+| clave  | asignatura                     | inscritos | posicion |
++--------+--------------------------------+-----------+----------+
+| MAT101 | Cálculo Diferencial            |        11 |        1 |
+| COM101 | Comunicación Oral y Escrita    |        10 |        2 |
+| PRG101 | Fundamentos de Programación    |         8 |        3 |
+| ETI101 | Ética Profesional              |         5 |        4 |
+| ADM101 | Fundamentos de Administración  |         4 |        5 |
++--------+--------------------------------+-----------+----------+
+5 rows in set (0.001 sec)
 
 --------------
 SELECT pr.num_empleado,
-       CONCAT_WS(' ', pr.nombre, pr.apellido_paterno, pr.apellido_materno) AS profesor,
-       pr.tipo_contrato,
-       p.clave                                   AS periodo,
-       COUNT(*)                                  AS grupos,
-       SUM(a.horas_teoria + a.horas_practica)    AS horas_semana,
-       GROUP_CONCAT(CONCAT(a.clave, '-', g.clave_grupo)
-                    ORDER BY a.clave SEPARATOR ', ') AS detalle
-  FROM profesor   pr
-  JOIN grupo      g ON g.id_profesor   = pr.id_profesor
+       CONCAT_WS(' ', pr.nombre, pr.apellido_paterno) AS profesor,
+       COUNT(*) AS grupos
+  FROM grupo g
+  JOIN profesor pr ON pr.id_profesor = g.id_profesor
+  JOIN periodo  p  ON p.id_periodo   = g.id_periodo
+ WHERE p.clave = @periodo
+ GROUP BY pr.id_profesor, pr.num_empleado, profesor
+HAVING COUNT(*) > 2
+--------------
+
++--------------+---------------+--------+
+| num_empleado | profesor      | grupos |
++--------------+---------------+--------+
+| D01002       | Teresa Pérez  |      3 |
++--------------+---------------+--------+
+1 row in set (0.000 sec)
+
+--------------
+SELECT p.clave AS periodo,
+       a.clave,
+       a.nombre AS asignatura,
+       COUNT(*)                       AS evaluados,
+       SUM(i.calificacion_final >= 7) AS aprobados,
+       SUM(i.calificacion_final <  7) AS reprobados,
+       ROUND(100 * SUM(i.calificacion_final >= 7) / COUNT(*), 1) AS pct_aprobacion,
+       ROUND(AVG(i.calificacion_final), 2) AS promedio
+  FROM inscripcion i
+  JOIN grupo      g ON g.id_grupo      = i.id_grupo
   JOIN periodo    p ON p.id_periodo    = g.id_periodo
   JOIN asignatura a ON a.id_asignatura = g.id_asignatura
- WHERE p.clave = @periodo
-   AND g.estatus <> 'CANCELADO'
- GROUP BY pr.id_profesor, pr.num_empleado, profesor, pr.tipo_contrato, p.clave
-HAVING COUNT(*) > 2
- ORDER BY grupos DESC, horas_semana DESC
---------------
-
-+--------------+--------------------------+-----------------+---------+--------+--------------+------------------------------+
-| num_empleado | profesor                 | tipo_contrato   | periodo | grupos | horas_semana | detalle                      |
-+--------------+--------------------------+-----------------+---------+--------+--------------+------------------------------+
-| D01005       | Raúl Rojas Medina        | TIEMPO_COMPLETO | 2026-2  |      3 |           17 | BDD301-A, PRG201-A, RED301-A |
-| D01002       | Teresa Pérez Sánchez     | ASIGNATURA      | 2026-2  |      3 |           16 | EST201-A, MAT102-A, PRG101-A |
-| D01013       | Héctor González López    | TIEMPO_COMPLETO | 2026-2  |      3 |           15 | IND201-A, IND301-A, MAT101-A |
-| D01011       | Diego Díaz Ortiz         | TIEMPO_COMPLETO | 2026-2  |      3 |           14 | CON201-A, FIN301-A, FIS301-A |
-| D01009       | Sergio Castro Torres     | TIEMPO_COMPLETO | 2026-2  |      3 |           13 | CON101-A, MKT201-A, RHU201-A |
-| D01007       | Héctor Chávez Morales    | TIEMPO_COMPLETO | 2026-2  |      3 |           12 | ADM101-A, ETI101-A, ETI101-B |
-+--------------+--------------------------+-----------------+---------+--------+--------------+------------------------------+
-6 rows in set (0.002 sec)
-
---------------
-SELECT p.clave                                       AS periodo,
-       a.clave                                       AS clave_asignatura,
-       a.nombre                                      AS asignatura,
-       COUNT(DISTINCT g.id_grupo)                    AS grupos,
-       COUNT(i.calificacion_final)                   AS evaluados,
-       SUM(i.calificacion_final >= 7)                AS aprobados,
-       SUM(i.calificacion_final <  7)                AS reprobados,
-       ROUND(100 * SUM(i.calificacion_final >= 7)
-             / NULLIF(COUNT(i.calificacion_final), 0), 1) AS pct_aprobacion,
-       ROUND(AVG(i.calificacion_final), 2)           AS promedio,
-       MIN(i.calificacion_final)                     AS minima,
-       MAX(i.calificacion_final)                     AS maxima
-  FROM periodo     p
-  JOIN grupo       g ON g.id_periodo    = p.id_periodo
-  JOIN asignatura  a ON a.id_asignatura = g.id_asignatura
-  JOIN inscripcion i ON i.id_grupo      = g.id_grupo
  WHERE i.calificacion_final IS NOT NULL
- GROUP BY p.id_periodo, p.clave, a.id_asignatura, a.clave, a.nombre
- ORDER BY p.clave, pct_aprobacion, a.clave
+ GROUP BY p.clave, a.clave, a.nombre
+ ORDER BY p.clave, a.clave
 --------------
 
-+---------+------------------+-------------------------------------+--------+-----------+-----------+------------+----------------+----------+--------+--------+
-| periodo | clave_asignatura | asignatura                          | grupos | evaluados | aprobados | reprobados | pct_aprobacion | promedio | minima | maxima |
-+---------+------------------+-------------------------------------+--------+-----------+-----------+------------+----------------+----------+--------+--------+
-| 2025-1  | ADM101           | Fundamentos de Administración       |      1 |         8 |         5 |          3 |           62.5 |     7.48 |   5.60 |   9.30 |
-| 2025-1  | COM101           | Comunicación Oral y Escrita         |      1 |        16 |        12 |          4 |           75.0 |     8.07 |   5.70 |   9.70 |
-| 2025-1  | IND101           | Dibujo Industrial                   |      1 |         4 |         3 |          1 |           75.0 |     7.50 |   6.10 |   8.90 |
-| 2025-1  | MAT103           | Álgebra Lineal                      |      1 |         8 |         6 |          2 |           75.0 |     7.60 |   4.60 |  10.00 |
-| 2025-1  | CON101           | Contabilidad General                |      1 |         7 |         6 |          1 |           85.7 |     7.66 |   5.30 |  10.00 |
-| 2025-1  | MAT101           | Cálculo Diferencial                 |      1 |        16 |        14 |          2 |           87.5 |     8.27 |   6.20 |  10.00 |
-| 2025-1  | MAT102           | Cálculo Integral                    |      1 |         3 |         3 |          0 |          100.0 |     8.67 |   8.30 |   8.90 |
-| 2025-1  | PRG101           | Fundamentos de Programación         |      1 |         3 |         3 |          0 |          100.0 |     7.97 |   7.50 |   8.40 |
-| 2025-2  | FIS301           | Derecho Fiscal                      |      1 |         1 |         0 |          1 |            0.0 |     6.50 |   6.50 |   6.50 |
-| 2025-2  | CON201           | Contabilidad de Costos              |      1 |         4 |         2 |          2 |           50.0 |     7.10 |   5.50 |   8.70 |
-| 2025-2  | EST201           | Probabilidad y Estadística          |      1 |         9 |         5 |          4 |           55.6 |     7.32 |   5.60 |   9.00 |
-| 2025-2  | IND101           | Dibujo Industrial                   |      1 |         3 |         2 |          1 |           66.7 |     8.13 |   6.60 |   9.00 |
-| 2025-2  | PRG201           | Programación Orientada a Objetos    |      1 |         3 |         2 |          1 |           66.7 |     7.40 |   4.20 |   9.70 |
-| 2025-2  | ADM101           | Fundamentos de Administración       |      1 |        11 |         8 |          3 |           72.7 |     7.50 |   5.60 |   9.20 |
-| 2025-2  | PRG101           | Fundamentos de Programación         |      1 |        11 |         8 |          3 |           72.7 |     7.62 |   6.30 |  10.00 |
-| 2025-2  | MAT103           | Álgebra Lineal                      |      1 |        12 |         9 |          3 |           75.0 |     7.88 |   6.40 |   9.50 |
-| 2025-2  | COM101           | Comunicación Oral y Escrita         |      2 |        18 |        14 |          4 |           77.8 |     7.90 |   5.60 |  10.00 |
-| 2025-2  | MAT101           | Cálculo Diferencial                 |      2 |        19 |        15 |          4 |           78.9 |     7.99 |   4.50 |  10.00 |
-| 2025-2  | ETI101           | Ética Profesional                   |      1 |        17 |        14 |          3 |           82.4 |     8.16 |   5.70 |   9.40 |
-| 2025-2  | MAT102           | Cálculo Integral                    |      1 |         6 |         5 |          1 |           83.3 |     8.20 |   6.60 |   9.60 |
-| 2025-2  | CON101           | Contabilidad General                |      1 |        10 |         9 |          1 |           90.0 |     8.15 |   5.20 |  10.00 |
-| 2025-2  | EDD201           | Estructuras de Datos                |      1 |         1 |         1 |          0 |          100.0 |     9.50 |   9.50 |   9.50 |
-| 2025-2  | MKT201           | Mercadotecnia                       |      1 |         3 |         3 |          0 |          100.0 |     7.93 |   7.20 |   9.10 |
-| 2025-2  | RHU201           | Administración de Recursos Humanos  |      1 |         2 |         2 |          0 |          100.0 |     8.55 |   7.90 |   9.20 |
-| 2026-1  | MKT201           | Mercadotecnia                       |      1 |         4 |         2 |          2 |           50.0 |     7.35 |   6.20 |   9.20 |
-| 2026-1  | IND101           | Dibujo Industrial                   |      1 |         6 |         4 |          2 |           66.7 |     7.62 |   5.80 |  10.00 |
-| 2026-1  | IND201           | Procesos de Fabricación             |      1 |         3 |         2 |          1 |           66.7 |     8.13 |   6.70 |   8.90 |
-| 2026-1  | ETI101           | Ética Profesional                   |      2 |        19 |        13 |          6 |           68.4 |     7.93 |   5.80 |  10.00 |
-| 2026-1  | EDD201           | Estructuras de Datos                |      1 |         4 |         3 |          1 |           75.0 |     8.55 |   6.90 |  10.00 |
-| 2026-1  | MAT102           | Cálculo Integral                    |      1 |         9 |         7 |          2 |           77.8 |     8.40 |   6.80 |  10.00 |
-| 2026-1  | COM101           | Comunicación Oral y Escrita         |      2 |        18 |        15 |          3 |           83.3 |     7.84 |   5.70 |  10.00 |
-| 2026-1  | CON101           | Contabilidad General                |      1 |         7 |         6 |          1 |           85.7 |     8.47 |   6.60 |  10.00 |
-| 2026-1  | EST201           | Probabilidad y Estadística          |      1 |        15 |        13 |          2 |           86.7 |     7.87 |   5.80 |   9.40 |
-| 2026-1  | MAT101           | Cálculo Diferencial                 |      1 |        18 |        16 |          2 |           88.9 |     8.49 |   6.20 |  10.00 |
-| 2026-1  | ADM101           | Fundamentos de Administración       |      1 |        11 |        10 |          1 |           90.9 |     8.08 |   6.90 |   9.70 |
-| 2026-1  | AUD301           | Auditoría                           |      1 |         1 |         1 |          0 |          100.0 |     9.10 |   9.10 |   9.10 |
-| 2026-1  | BDD301           | Bases de Datos                      |      1 |         3 |         3 |          0 |          100.0 |     8.40 |   7.50 |  10.00 |
-| 2026-1  | CON201           | Contabilidad de Costos              |      1 |         5 |         5 |          0 |          100.0 |     8.58 |   7.00 |   9.40 |
-| 2026-1  | FIN301           | Finanzas Corporativas               |      1 |         6 |         6 |          0 |          100.0 |     8.07 |   7.10 |   9.50 |
-| 2026-1  | FIS301           | Derecho Fiscal                      |      1 |         7 |         7 |          0 |          100.0 |     8.41 |   7.00 |  10.00 |
-| 2026-1  | IND301           | Investigación de Operaciones        |      1 |         2 |         2 |          0 |          100.0 |     8.20 |   7.70 |   8.70 |
-| 2026-1  | MAT103           | Álgebra Lineal                      |      1 |        10 |        10 |          0 |          100.0 |     8.91 |   7.80 |  10.00 |
-| 2026-1  | PRG101           | Fundamentos de Programación         |      1 |         8 |         8 |          0 |          100.0 |     8.69 |   7.20 |   9.80 |
-| 2026-1  | PRG201           | Programación Orientada a Objetos    |      1 |         5 |         5 |          0 |          100.0 |     8.54 |   7.20 |  10.00 |
-| 2026-1  | RHU201           | Administración de Recursos Humanos  |      1 |         3 |         3 |          0 |          100.0 |     9.47 |   9.00 |  10.00 |
-| 2026-1  | SOP301           | Sistemas Operativos                 |      1 |         2 |         2 |          0 |          100.0 |     8.80 |   8.70 |   8.90 |
-+---------+------------------+-------------------------------------+--------+-----------+-----------+------------+----------------+----------+--------+--------+
-46 rows in set (0.004 sec)
++---------+--------+--------------------------------+-----------+-----------+------------+----------------+----------+
+| periodo | clave  | asignatura                     | evaluados | aprobados | reprobados | pct_aprobacion | promedio |
++---------+--------+--------------------------------+-----------+-----------+------------+----------------+----------+
+| 2026-1  | ADM101 | Fundamentos de Administración  |         4 |         3 |          1 |           75.0 |     7.63 |
+| 2026-1  | COM101 | Comunicación Oral y Escrita    |         6 |         5 |          1 |           83.3 |     8.08 |
+| 2026-1  | MAT101 | Cálculo Diferencial            |         7 |         6 |          1 |           85.7 |     7.93 |
+| 2026-1  | PRG101 | Fundamentos de Programación    |         4 |         3 |          1 |           75.0 |     7.75 |
++---------+--------+--------------------------------+-----------+-----------+------------+----------------+----------+
+4 rows in set (0.000 sec)
 
 Bye

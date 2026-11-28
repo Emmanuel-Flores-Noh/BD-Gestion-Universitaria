@@ -1,145 +1,120 @@
 # 4. Documento de normalización (hasta 3FN)
 
-## 4.1 Punto de partida: la "sábana" de control escolar
+> **En palabras simples:** normalizar es **ordenar la información para que cada dato se guarde una sola vez**. Si el correo de un profesor aparece en 100 filas y cambia, hay que corregir las 100; si se olvida una, la información queda contradictoria. Al normalizar, ese correo vive en un solo lugar. Se hace por pasos llamados **formas normales** (1FN, 2FN, 3FN), y cada paso corrige un tipo de problema.
 
-El proceso parte del formato que hoy se usa en hojas de cálculo, donde cada renglón es una **acta**: un grupo con sus alumnos y calificaciones.
+## 4.1 Punto de partida: el acta sin normalizar
 
-**ACTA_SIN_NORMALIZAR**
+Así se ve hoy una fila de la hoja de cálculo: un grupo completo con todos sus alumnos en una sola celda.
 
 | periodo | fechas_periodo | clave_asig | asignatura | creditos | carreras_asig | grupo | profesor (núm, nombre, correo, grado) | alumnos |
 |---|---|---|---|---|---|---|---|---|
-| 2026-1 | 12/01/2026–05/06/2026 | BDD301 | Bases de Datos | 5 | ISC (sem 4) | A | D01005, Raúl Rojas Medina, raul.rojas5@…, Maestría | A25000001 Carlos Salazar (ISC, Ing. Sistemas) 9.5; A25000002 Miguel Flores (ISC, Ing. Sistemas) 8.0; … |
+| 2026-1 | 12/01/2026–05/06/2026 | BDD301 | Bases de Datos | 5 | ISC (sem 4) | A | D01005, Raúl Rojas Medina, raul.rojas5@…, Maestría | A25000001 Carlos Salazar (ISC) 9.5; A25000002 Miguel Flores (ISC) 8.0; … |
 
 Problemas:
-- **Grupos repetitivos**: la celda "alumnos" contiene una **lista** de alumnos con sus calificaciones, y "carreras_asig" otra lista.
-- **Atributos no atómicos**: `fechas_periodo` junta dos fechas; `profesor` junta cuatro datos; el nombre del alumno junta nombre y apellidos.
+- **Listas dentro de una celda:** la columna `alumnos` contiene varios alumnos, y `carreras_asig`, varias carreras.
+- **Varios datos mezclados en una celda:** `fechas_periodo` junta dos fechas y `profesor` junta cuatro datos.
 
 ## 4.2 Primera Forma Normal (1FN)
 
-> **1FN:** todos los atributos son atómicos, no hay grupos repetitivos y cada fila se identifica con una clave.
+> **Regla:** cada celda guarda **un solo dato** y no hay listas.
 
-Acciones:
-1. Se separa cada alumno de la lista en **un renglón por alumno inscrito**.
-2. Se descomponen los atributos compuestos: `fecha_inicio`/`fecha_fin`; `nombre`/`apellido_paterno`/`apellido_materno`; los datos del profesor en columnas.
-3. La lista multivaluada de carreras de la asignatura sale a su propia relación (será `plan_estudio`).
+Se separa cada alumno en su propia fila y se divide cada dato mezclado en columnas:
 
-**INSCRIPCION_1FN** (clave: periodo, clave_asig, grupo, matricula)
+- **INSCRIPCION_1FN** (<u>periodo</u>, fecha_inicio, fecha_fin, <u>clave_asig</u>, asignatura, creditos, <u>grupo</u>, num_empleado, nombre_prof, correo_prof, grado_prof, <u>matricula</u>, nombre_alumno, ap_pat, ap_mat, clave_carrera, nombre_carrera, calificacion)
+- **CARRERA_ASIGNATURA_1FN** (<u>clave_carrera</u>, nombre_carrera, <u>clave_asig</u>, asignatura, semestre, caracter)
 
-* <u>periodo</u> 
-* fecha_inicio 
-* fecha_fin 
-* <u>clave_asig</u> 
-* asignatura 
-* creditos 
-* <u>grupo</u> 
-* num_empleado 
-* nombre_prof 
-* correo_prof 
-* grado_prof 
-* <u>matricula</u> 
-* nombre_alumno 
-* ap_pat 
-* ap_mat 
-* clave_carrera 
-* nombre_carrera 
-* calificacion
+Ya no hay listas, pero sigue habiendo mucha repetición: los datos del profesor se copian en la fila de cada alumno.
 
-**CARRERA_ASIGNATURA_1FN** (<u>clave_carrera</u>, nombre_carrera, <u>clave_asig</u>, asignatura, semestre, caracter)
+### Dependencias funcionales
 
-Ya está en 1FN, pero tiene mucha **redundancia**: el nombre del profesor se repite en cada alumno del grupo, y el nombre de la carrera en cada inscripción del alumno.
+> **En palabras simples:** una dependencia funcional "A → B" significa que **si conoces A, conoces B**. Si conoces la matrícula, sabes el nombre del alumno. Sirven para descubrir qué datos deben ir juntos en la misma tabla.
 
-### Dependencias funcionales (DF) identificadas
+La clave de la tabla es la combinación (periodo, clave_asig, grupo, matricula).
 
-| # | Dependencia funcional | Tipo respecto a la clave (periodo, clave_asig, grupo, matricula) |
-|---|---|---|
-| DF1 | periodo → fecha_inicio, fecha_fin | **Parcial** (depende sólo de una parte de la clave) |
-| DF2 | clave_asig → asignatura, creditos | **Parcial** |
-| DF3 | matricula → nombre_alumno, ap_pat, ap_mat, clave_carrera | **Parcial** |
-| DF4 | clave_carrera → nombre_carrera | **Transitiva** (matricula → clave_carrera → nombre_carrera) |
-| DF5 | (periodo, clave_asig, grupo) → num_empleado | **Parcial** (no depende del alumno) |
-| DF6 | num_empleado → nombre_prof, correo_prof, grado_prof | **Transitiva** (grupo → num_empleado → datos del profesor) |
-| DF7 | (periodo, clave_asig, grupo, matricula) → calificacion | **Completa** ✔ |
-| DF8 | (clave_carrera, clave_asig) → semestre, caracter | Completa (en CARRERA_ASIGNATURA) |
+| # | Dependencia | Tipo | Qué significa |
+|---|---|---|---|
+| DF1 | periodo → fecha_inicio, fecha_fin | Parcial | Las fechas dependen solo del semestre, no del alumno |
+| DF2 | clave_asig → asignatura, creditos | Parcial | El nombre de la materia depende solo de su clave |
+| DF3 | matricula → nombre_alumno, ap_pat, ap_mat, clave_carrera | Parcial | Los datos del alumno dependen solo de su matrícula |
+| DF4 | clave_carrera → nombre_carrera | Transitiva | El nombre de la carrera se sabe "a través" del alumno |
+| DF5 | (periodo, clave_asig, grupo) → num_empleado | Parcial | El profesor depende del grupo, no del alumno |
+| DF6 | num_empleado → nombre_prof, correo_prof, grado_prof | Transitiva | Los datos del profesor se saben "a través" del grupo |
+| DF7 | (periodo, clave_asig, grupo, matricula) → calificacion | Completa ✔ | La calificación sí necesita saber el alumno **y** el grupo |
+| DF8 | (clave_carrera, clave_asig) → semestre, caracter | Completa | El semestre depende de la carrera **y** la materia |
 
-### Anomalías que presenta la tabla en 1FN
+- **Parcial:** el dato depende solo de *una parte* de la clave.
+- **Transitiva:** el dato depende de otro dato que no es la clave (una cadena A → B → C).
 
-| Anomalía | Ejemplo |
-|---|---|
-| **Inserción** | No se puede registrar una asignatura nueva, un periodo, un profesor sin grupos ni un grupo sin alumnos, porque la clave exige una matrícula. |
-| **Actualización** | Si el profesor cambia de correo, hay que modificar **todas** las filas de todos sus alumnos; si falta una, la BD queda inconsistente. |
-| **Eliminación** | Si se borra al único alumno de un grupo, **se pierde que el grupo existió** y quién lo impartió. |
+**Problemas (anomalías) que todavía tiene la tabla:**
+- **Al insertar:** no se puede registrar un profesor o una materia si todavía no tiene alumnos.
+- **Al actualizar:** si el profesor cambia de correo, hay que modificar las filas de todos sus alumnos.
+- **Al eliminar:** si se borra al último alumno de un grupo, se pierde también quién daba ese grupo.
 
 ## 4.3 Segunda Forma Normal (2FN)
 
-> **2FN:** está en 1FN y todo atributo no clave depende de **toda** la clave (no hay dependencias parciales).
+> **Regla:** 1FN + cada dato depende de **toda** la clave, no de solo una parte.
 
-Se elimina cada dependencia parcial creando una relación cuyo determinante es la parte de la clave de la que depende:
+Cada dependencia parcial se separa en su propia tabla:
 
-| Nueva relación | Sale de | Clave |
+| Nueva tabla | Sale de | Se identifica por |
 |---|---|---|
 | **PERIODO** (periodo, fecha_inicio, fecha_fin) | DF1 | periodo |
 | **ASIGNATURA** (clave_asig, asignatura, creditos) | DF2 | clave_asig |
 | **ESTUDIANTE** (matricula, nombre, ap_pat, ap_mat, clave_carrera, nombre_carrera) | DF3 | matricula |
 | **GRUPO** (periodo, clave_asig, grupo, num_empleado, nombre_prof, correo_prof, grado_prof) | DF5 | (periodo, clave_asig, grupo) |
-| **INSCRIPCION** (periodo, clave_asig, grupo, matricula, calificacion) | DF7 | (periodo, clave_asig, grupo, matricula) |
+| **INSCRIPCION** (periodo, clave_asig, grupo, matricula, calificacion) | DF7 | la clave completa |
 | **PLAN_ESTUDIO** (clave_carrera, clave_asig, semestre, caracter) | DF8 | (clave_carrera, clave_asig) |
 
-En `PLAN_ESTUDIO`, la DF parcial clave_asig → asignatura ya está cubierta por ASIGNATURA, así que el nombre de la asignatura se retira de esa tabla.
-
-Ahora **INSCRIPCION** sólo guarda la calificación, el único hecho que depende del alumno **y** del grupo a la vez. Las anomalías de inserción desaparecen: un grupo, un profesor o una asignatura ya existen sin alumnos.
-
-Siguen dos **dependencias transitivas** (DF4 en ESTUDIANTE y DF6 en GRUPO).
+Ahora ya se puede registrar un profesor o una materia sin alumnos. Pero todavía quedan dos cadenas (DF4 y DF6).
 
 ## 4.4 Tercera Forma Normal (3FN)
 
-> **3FN:** está en 2FN y ningún atributo no clave depende de otro atributo no clave (no hay dependencias transitivas).
+> **Regla:** 2FN + ningún dato depende de otro dato que no sea la clave (sin cadenas A → B → C).
 
-| Relación en 2FN | Dependencia transitiva | Descomposición en 3FN |
+| Tabla | Cadena | Solución |
 |---|---|---|
-| ESTUDIANTE | matricula → clave_carrera → nombre_carrera | **ESTUDIANTE** (matricula, nombre, ap_pat, ap_mat, clave_carrera FK) + **CARRERA** (clave_carrera, nombre_carrera, …) |
-| GRUPO | (periodo, asig, grupo) → num_empleado → nombre_prof, correo, grado | **GRUPO** (periodo, clave_asig, grupo, num_empleado FK) + **PROFESOR** (num_empleado, nombre, correo, grado, …) |
+| ESTUDIANTE | matrícula → carrera → nombre de la carrera | El estudiante guarda solo la clave de su carrera (FK) y los datos de la carrera van a la tabla **CARRERA** |
+| GRUPO | grupo → profesor → datos del profesor | El grupo guarda solo el número del profesor (FK) y sus datos van a la tabla **PROFESOR** |
 
-### Esquema final en 3FN
+### Esquema final
 
-| Relación | Clave candidata natural | PK implementada | Dependencias funcionales (todas desde la clave) |
+| Tabla | Clave real (única) | Identificador interno (PK) | Guarda |
 |---|---|---|---|
-| CARRERA | clave · nombre | id_carrera | id_carrera → clave, nombre, nivel, duración, créditos, estatus, fecha |
-| ASIGNATURA | clave | id_asignatura | id_asignatura → clave, nombre, créditos, horas, estatus |
-| PLAN_ESTUDIO | (carrera, asignatura) | (id_carrera, id_asignatura) | (id_carrera, id_asignatura) → semestre, carácter |
-| PERIODO | clave | id_periodo | id_periodo → clave, descripción, fechas, estatus |
-| PROFESOR | num_empleado · rfc · correo | id_profesor | id_profesor → todos sus atributos |
-| ESTUDIANTE | matrícula · curp · correo | id_estudiante | id_estudiante → todos sus atributos, id_carrera |
-| GRUPO | (asignatura, periodo, clave_grupo) | id_grupo | id_grupo → clave_grupo, id_asignatura, id_periodo, id_profesor, cupo, aula, horario, estatus |
-| INSCRIPCION | (estudiante, grupo) | id_inscripcion | id_inscripcion → id_estudiante, id_grupo, fecha, estatus, calificación, fecha_calificación |
+| CARRERA | clave · nombre | id_carrera | Datos de la carrera |
+| ASIGNATURA | clave | id_asignatura | Datos de la materia |
+| PLAN_ESTUDIO | (carrera, materia) | (id_carrera, id_asignatura) | Semestre y carácter |
+| PERIODO | clave | id_periodo | Fechas y estado |
+| PROFESOR | num_empleado · rfc · correo | id_profesor | Datos del profesor |
+| ESTUDIANTE | matrícula · curp · correo | id_estudiante | Datos del alumno y su carrera |
+| GRUPO | (materia, semestre, clave_grupo) | id_grupo | Materia, semestre, profesor, cupo, aula, horario |
+| INSCRIPCION | (estudiante, grupo) | id_inscripcion | Fecha, estado y calificación |
 
-Las claves naturales se conservan como `UNIQUE`. Las PK sustitutas (`id_*`) **no cambian las dependencias**: cada clave natural sigue determinando toda la fila, y la PK sustituta y la clave natural se determinan mutuamente (1:1).
+Usar un número interno como PK no cambia nada de lo anterior: cada número corresponde exactamente a una clave real.
 
 ### ¿Por qué el modelo cumple 3FN?
 
-1. **1FN:** todas las columnas son atómicas (nombre y apellidos separados, fecha de inicio y fin separadas) y no hay listas en una celda. Las relaciones multivaluadas se convirtieron en tablas (`plan_estudio`, `inscripcion`).
-2. **2FN:** en las tablas con clave compuesta (`plan_estudio`, y las claves naturales de `grupo` e `inscripcion`), los atributos no clave dependen de **toda** la clave. Por ejemplo, `semestre` depende de la pareja (carrera, asignatura): la misma asignatura puede estar en semestres distintos según la carrera.
-3. **3FN:** en cada tabla, los atributos no clave dependen **sólo** de la clave. Los datos de la carrera no están en `estudiante`, ni los del profesor en `grupo`, ni los de la asignatura o el periodo en `inscripcion`. Todo se obtiene por FK con JOIN.
-4. Además, todo determinante es una clave candidata, así que el esquema también cumple **FNBC (Boyce-Codd)**.
+1. **1FN:** cada celda tiene un solo dato; las listas se convirtieron en tablas (`plan_estudio`, `inscripcion`).
+2. **2FN:** en las tablas con clave de varias columnas, todo depende de la clave completa. Ejemplo: el semestre en que se cursa una materia depende de la carrera **y** de la materia.
+3. **3FN:** no hay cadenas; los datos de la carrera, el profesor, la materia y el semestre se obtienen uniendo tablas (JOIN), no copiándolos.
+4. Además cumple **FNBC (Boyce-Codd)**, un nivel todavía más estricto: todo lo que determina otro dato es una clave.
 
-### Atributos derivados que NO se almacenan (decisiones de 3FN)
+### Datos que se calculan en vez de guardarse
 
-| Dato | ¿Por qué no se guarda? | Cómo se obtiene |
+| Dato | Por qué no se guarda | Cómo se obtiene |
 |---|---|---|
-| `aprobado` (sí/no) | Depende de `calificacion_final`, que no es clave → sería una **dependencia transitiva** (id_inscripcion → calificación → aprobado). Además se podría guardar 9.5 con "reprobado". | `calificacion_final >= 7` en las consultas y en `vw_historial_academico` |
-| `inscritos` en grupo | Redundancia que se desincroniza con cada alta o baja | `COUNT(*)` (consulta 5) |
-| `promedio` en estudiante | Cambia con cada calificación | `AVG()` (consulta 7) |
-| `nombre_completo` | Concatenación de columnas atómicas | `CONCAT_WS()` |
-| `horas_semana` del grupo | Depende de la asignatura, no del grupo | `horas_teoria + horas_practica` de `asignatura` |
+| `aprobado` | Depende de la calificación; si se guardara, podría quedar "9.5 reprobado" por error | `calificacion_final >= 7` |
+| `inscritos` | Habría que actualizarlo en cada alta o baja | Se cuentan (`COUNT`) |
+| `promedio` | Cambia con cada calificación | Se calcula (`AVG`) |
+| `nombre_completo` | Es la unión de nombre y apellidos | `CONCAT_WS()` |
+| `horas_semana` | Depende de la materia, no del grupo | `horas_teoria + horas_practica` |
 
-### Decisión consciente sobre `horario`
+**Sobre `grupo.horario`:** se guarda como un texto ("LU-MI 07:00-09:00") porque solo se muestra y no se busca por día ni por hora. Si en el futuro se quisieran detectar choques de horario, se separaría en una tabla `sesion_grupo(id_grupo, dia, hora_inicio, hora_fin, aula)`.
 
-`grupo.horario` ("LU-MI 07:00-09:00") se guarda como **un valor atómico de presentación**. En el alcance acordado no se consulta por día ni por hora, así que no viola 1FN en términos de uso. Si se necesitara detectar choques de horario, se normalizaría en `sesion_grupo(id_grupo, dia, hora_inicio, hora_fin, aula)`.
+## 4.5 Problemas que evita el modelo final
 
-## 4.5 Anomalías que evita el modelo final
-
-| Anomalía | Antes (1FN) | Después (3FN) |
+| Problema | Antes | Ahora |
 |---|---|---|
-| Inserción | No se puede dar de alta un profesor o una asignatura sin alumnos | Cada entidad tiene su propia tabla |
-| Actualización | Cambiar el correo de un profesor implica N filas | Se cambia **1** fila en `profesor` |
-| Eliminación | Borrar al último alumno borra el grupo | `inscripcion` y `grupo` son independientes; además `ON DELETE RESTRICT` protege el historial |
-| Inconsistencia | La misma carrera escrita de dos formas | `carrera.clave` y `carrera.nombre` son `UNIQUE` y se referencian por FK |
+| Al insertar | Sin alumnos no se podía registrar un profesor ni una materia | Cada cosa tiene su propia tabla |
+| Al actualizar | El correo del profesor estaba en muchas filas | Se cambia en **una** sola fila |
+| Al eliminar | Borrar al último alumno borraba el grupo | Las tablas son independientes y el historial está protegido |
+| Contradicciones | La misma carrera escrita de dos formas | La carrera existe una sola vez y se referencia |

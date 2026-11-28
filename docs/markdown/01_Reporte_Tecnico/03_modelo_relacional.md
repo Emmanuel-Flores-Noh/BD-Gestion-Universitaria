@@ -1,6 +1,11 @@
 # 3. Modelo relacional
 
-## 3.1 Esquema en notación textual
+> **En palabras simples:** el modelo relacional convierte el diagrama en **tablas** (como hojas de cálculo). Cada tabla tiene:
+> - **PK (llave primaria):** el dato que identifica a cada fila sin repetirse, como un número de folio.
+> - **FK (llave foránea):** un dato que "apunta" a una fila de otra tabla. Por ejemplo, el estudiante guarda el `id_carrera` de su carrera en vez de copiar todos los datos de la carrera.
+> - **UK (única):** un dato que tampoco se puede repetir, como la matrícula o el CURP.
+
+## 3.1 Esquema de tablas
 
 PK <u>subrayada</u> · FK con `→ tabla` · UK = única
 
@@ -17,4 +22,4 @@ PK <u>subrayada</u> · FK con `→ tabla` · UK = única
 
 ![dependencia entre tablas](Dependencias_Tablas.mmd)
 
-(La flecha va de la tabla referenciada, o padre, a la tabla que contiene la FK, o hija. Este también es el orden de creación y de carga.)
+Las flechas van de la tabla "padre" (la que es referenciada) a la tabla "hija" (la que tiene la FK). Ese también es el orden en que se crean y se llenan las tablas: primero los padres y luego los hijos.
